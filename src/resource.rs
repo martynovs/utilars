@@ -50,6 +50,10 @@ id_newtype!(
     SimulationId
 );
 id_newtype!(
+    /// An EVM submission id — the segment after `evmSubmissionDetails/`.
+    EvmSubmissionId
+);
+id_newtype!(
     /// A user id — the segment after `users/`.
     UserId
 );
@@ -132,6 +136,10 @@ vault_ref!(
 vault_ref!(
     /// A transaction simulation: `vaults/{vault}/transactionSimulations/{simulation}`.
     SimulationRef, "transactionSimulations", simulation: SimulationId
+);
+vault_ref!(
+    /// A gas-abstracted EVM submission: `vaults/{vault}/evmSubmissionDetails/{submission}`.
+    EvmSubmissionRef, "evmSubmissionDetails", submission: EvmSubmissionId
 );
 vault_ref!(
     /// A pending vault (quorum) action: `vaults/{vault}/actions/{action}`.
@@ -300,6 +308,10 @@ mod tests {
         assert_eq!(
             VaultActionRef::resource_name(&v, &VaultActionId::new("a")),
             "vaults/v/actions/a"
+        );
+        assert_eq!(
+            EvmSubmissionRef::resource_name(&v, &EvmSubmissionId::new("s")),
+            "vaults/v/evmSubmissionDetails/s"
         );
         assert_eq!(
             WalletAddressRef::resource_name(&v, &WalletId::new("w"), &AddressId::new("a")),

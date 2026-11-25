@@ -1,7 +1,7 @@
 //! The `transactions()` group surface: the transaction model, the `Transactions` accessor, and
-//! its read/action builders (get, list/stream, `batch_get`, cancel, publish, replace, vote,
-//! latest simulation, AML screening, fee estimation). The `details` oneof and its per-kind input
-//! structs live in the sibling modules.
+//! its read/action builders (get, EVM submission, list/stream, `batch_get`, cancel, publish,
+//! replace, vote, latest simulation, AML screening, fee estimation). The `details` oneof, its
+//! per-kind input structs, and the read-side EVM records live in the sibling modules.
 
 use chrono::{DateTime, Utc};
 use futures::stream::{self, Stream, TryStreamExt};
@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::client::{enum_label, UtilaClient};
 use crate::error::{ApiError, Result};
 use crate::generated::types::{
-    TransactionTransfer, TransactionsEstimateTransactionFeeBody,
+    TransactionTransfer, TransactionsEstimateTransactionFeeBody, TransactionsGetTransactionView,
     TransactionsInitiateTransactionBody, TransactionsPublishTransactionBody,
     TransactionsReplaceTransactionBody, TransactionsVoteOnTransactionRequestBody,
     V2AddressBalanceChanges, V2BalanceChange, V2EstimateTransactionFeeResponse, V2EvmFeeEstimation,
@@ -22,16 +22,18 @@ use crate::generated::types::{
 };
 use crate::generated::ClientTransactionsExt;
 use crate::resource::{
-    AssetId, AssetRef, NetworkId, ParseRef, ResourceName, SimulationRef, TransactionId,
-    TransactionRef, TransactionRequestRef, UserRef, VaultId, WalletRef,
+    AssetId, AssetRef, EvmSubmissionId, EvmSubmissionRef, NetworkId, ParseRef, ResourceName,
+    SimulationRef, TransactionId, TransactionRef, TransactionRequestRef, UserRef, VaultId,
+    WalletRef,
 };
 use crate::webhook_event::TransactionState;
 
 use super::details::{map_details, map_estimate_details, TransactionDetails};
 use super::{
-    AssetTransfer, BatchAssetTransfer, EvmAccountDelegation, EvmPersonalSign, EvmTransaction,
-    EvmTypedData, ExchangeWithdrawal, SolanaRaw, StellarRaw, StellarTransaction, SuiRaw,
-    TronTransaction, TronTriggerSmartContract, XrplRaw,
+    AssetTransfer, BatchAssetTransfer, EvmAccountDelegation, EvmAuthorization, EvmPersonalSign,
+    EvmSubmission, EvmTransaction, EvmTransactionDetails, EvmTypedData, ExchangeWithdrawal,
+    SolanaRaw, StellarRaw, StellarTransaction, SuiRaw, TronTransaction, TronTriggerSmartContract,
+    XrplRaw,
 };
 
 /// Fee priority.
@@ -87,10 +89,8 @@ impl From<ReplacementType> for V2TransactionReplacementTypeEnum {
 
 /// A transaction as returned by the API (facade subset).
 ///
-/// The common/core fields are curated; the many chain-specific detail unions on
-/// `V2Transaction` (`evm_transaction`, `solana_transaction`, `btc_psbt`, …) are intentionally
-/// omitted — reach for the generated types directly if you need a specific chain's low-level
-/// payload.
+/// The common/core fields and the EVM records are curated; the other chain-specific detail
+/// unions on `V2Transaction` (`solana_transaction`, `btc_psbt`, …) are intentionally omitted.
 #[derive(Debug, Clone)]
 pub struct Transaction {
     /// The transaction's resource name (`vaults/{v}/transactions/{t}`), parsed to a
@@ -117,6 +117,10 @@ pub struct Transaction {
     pub request: Option<TransactionRequest>,
     /// If this transaction was dropped, the transaction that replaced it.
     pub replacement_transaction: Option<TransactionRef>,
+    /// The on-chain details of an EVM transaction.
+    pub evm_transaction: Option<EvmTransactionDetails>,
+    /// The authorization of an EIP-7702 account delegation.
+    pub evm_account_delegation: Option<EvmAuthorization>,
 }
 
 impl From<V2Transaction> for Transaction {
@@ -148,6 +152,8 @@ impl From<V2Transaction> for Transaction {
                 .as_deref()
                 .filter(|s| !s.is_empty())
                 .and_then(TransactionRef::parse),
+            evm_transaction: t.evm_transaction.map(EvmTransactionDetails::from),
+            evm_account_delegation: t.evm_account_delegation.map(EvmAuthorization::from),
         }
     }
 }
@@ -218,6 +224,13 @@ pub struct TransactionRequest {
     pub initiator: Option<ResourceName<UserRef>>,
     /// The wallet the request was initiated through, if any (`vaults/{v}/wallets/{w}`).
     pub source_wallet: Option<ResourceName<WalletRef>>,
+    /// The vault wallet paying the fee of a sponsored transaction.
+    pub sponsor_wallet: Option<ResourceName<WalletRef>>,
+    /// The gas-abstracted EVM submission this transaction is part of; fetch it with
+    /// [`Transactions::evm_submission`].
+    pub evm_submission: Option<ResourceName<EvmSubmissionRef>>,
+    /// A transaction that is blocking this one from being signed.
+    pub blocking_transaction: Option<ResourceName<TransactionRef>>,
     pub origin: Option<String>,
     pub approve_time: Option<DateTime<Utc>>,
     pub sign_time: Option<DateTime<Utc>>,
@@ -237,6 +250,18 @@ impl From<V2TransactionRequest> for TransactionRequest {
                 .map(ResourceName::parse),
             source_wallet: r
                 .source_wallet
+                .filter(|s| !s.is_empty())
+                .map(ResourceName::parse),
+            sponsor_wallet: r
+                .sponsor_wallet
+                .filter(|s| !s.is_empty())
+                .map(ResourceName::parse),
+            evm_submission: r
+                .evm_submission_details
+                .filter(|s| !s.is_empty())
+                .map(ResourceName::parse),
+            blocking_transaction: r
+                .blocking_transaction
                 .filter(|s| !s.is_empty())
                 .map(ResourceName::parse),
             origin: r.origin.as_ref().and_then(enum_label),
@@ -534,7 +559,8 @@ impl<'a> Transactions<'a> {
         }
     }
 
-    /// Get one transaction by id.
+    /// Get one transaction by id, in the `FULL` view (which adds fields such as the blocking
+    /// transaction).
     pub async fn get(&self, vault: VaultId, transaction: TransactionId) -> Result<Transaction> {
         let resp = self
             .client
@@ -542,12 +568,33 @@ impl<'a> Transactions<'a> {
                 api.transactions_get_transaction()
                     .vault_id(vault.as_str())
                     .transaction_id(transaction.as_str())
+                    .view(TransactionsGetTransactionView::Full)
                     .send()
             })
             .await?;
         resp.transaction
             .map(Transaction::from)
             .ok_or_else(|| missing("transaction"))
+    }
+
+    /// Get one gas-abstracted EVM submission: the transactions a sponsor broadcasts together.
+    pub async fn evm_submission(
+        &self,
+        vault: VaultId,
+        submission: EvmSubmissionId,
+    ) -> Result<EvmSubmission> {
+        let resp = self
+            .client
+            .call(|api| {
+                api.transactions_get_evm_submission_details()
+                    .vault_id(vault.as_str())
+                    .evm_submission_detail_id(submission.as_str())
+                    .send()
+            })
+            .await?;
+        resp.evm_submission_details
+            .map(EvmSubmission::from)
+            .ok_or_else(|| missing("evm_submission_details"))
     }
 
     /// Get several transactions in a vault by id.

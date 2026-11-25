@@ -117,22 +117,22 @@ pub use networks::{
 };
 pub use resource::{
     AddressBookEntryGroupId, AddressBookEntryGroupRef, AddressBookEntryId, AddressBookEntryRef,
-    AddressId, AssetId, AssetRef, GasStationId, GasStationRef, NetworkId, NetworkRef, ParseRef,
-    ResourceName, SimulationId, SimulationRef, TransactionId, TransactionRef, TransactionRequestId,
-    TransactionRequestRef, UserId, UserRef, VaultId, VaultRef, WalletAddressRef, WalletId,
-    WalletRef,
+    AddressId, AssetId, AssetRef, EvmSubmissionId, EvmSubmissionRef, GasStationId, GasStationRef,
+    NetworkId, NetworkRef, ParseRef, ResourceName, SimulationId, SimulationRef, TransactionId,
+    TransactionRef, TransactionRequestId, TransactionRequestRef, UserId, UserRef, VaultId,
+    VaultRef, WalletAddressRef, WalletId, WalletRef,
 };
 pub use transactions::{
     AddressBalanceChange, AmlScreening, AssetTransfer, BalanceChange, BatchAssetTransfer,
-    BatchDestination, EstimateFeeBuilder, EvmAccountDelegation, EvmFee, EvmPersonalSign,
-    EvmTransaction, EvmTypedData, ExchangeWithdrawal, FeeEstimate, InitiateBuilder, Initiated,
-    ListTransactionsBuilder, Priority, ReplaceBuilder, ReplacementType, Simulation, SolanaRaw,
-    Sponsor, StellarMemo, StellarMemoType, StellarOpBody, StellarOperation, StellarRaw,
-    StellarTimeBounds, StellarTransaction, StellarTransactionBuilder, SuiRaw, Transaction,
-    TransactionDetails, TransactionKind, TransactionPage, TransactionRequest, Transactions,
-    Transfer, TransferEndpoint, TronAction, TronContractCall, TronDelegate, TronFee, TronFreeze,
-    TronResource, TronTransaction, TronTransactionBuilder, TronTriggerSmartContract,
-    TronUndelegate, TronVote, Vote, XrplRaw,
+    BatchDestination, EstimateFeeBuilder, EvmAccountDelegation, EvmAuthorization, EvmFee, EvmGas,
+    EvmPersonalSign, EvmSubmission, EvmTransaction, EvmTransactionDetails, EvmTypedData,
+    ExchangeWithdrawal, FeeEstimate, InitiateBuilder, Initiated, ListTransactionsBuilder, Priority,
+    ReplaceBuilder, ReplacementType, Simulation, SolanaRaw, Sponsor, StellarMemo, StellarMemoType,
+    StellarOpBody, StellarOperation, StellarRaw, StellarTimeBounds, StellarTransaction,
+    StellarTransactionBuilder, SuiRaw, Transaction, TransactionDetails, TransactionKind,
+    TransactionPage, TransactionRequest, Transactions, Transfer, TransferEndpoint, TronAction,
+    TronContractCall, TronDelegate, TronFee, TronFreeze, TronResource, TronTransaction,
+    TronTransactionBuilder, TronTriggerSmartContract, TronUndelegate, TronVote, Vote, XrplRaw,
 };
 pub use vaults::{ListVaultsBuilder, Vault, VaultPage, Vaults};
 pub use wallets::{

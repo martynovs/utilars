@@ -50,10 +50,12 @@ use rust_decimal::Decimal;
 use serde_json::{json, Value};
 use utilars::webhook::Event;
 use utilars::{
-    Amount, AssetId, AssetRef, AssetTransfer, Balance, EvmTransaction, InitiateBuilder, Network,
-    NetworkId, ParseRef, ResolvedAsset, SignerSource, SolanaRaw, StellarRaw, SuiRaw, Transaction,
-    TransactionId, TronTriggerSmartContract, UserRef, UtilaClient, Vault, VaultId, Wallet,
-    WalletAddress, WalletId, XrplRaw,
+    Amount, AssetId, AssetRef, AssetTransfer, Balance, EvmAuthorization, EvmGas, EvmSubmission,
+    EvmSubmissionId, EvmTransaction, EvmTransactionDetails, InitiateBuilder, Network, NetworkId,
+    ParseRef, ResolvedAsset, ResourceName, SignerSource, SolanaRaw, StellarRaw, SuiRaw,
+    Transaction, TransactionId, TransactionRef, TransactionRequest, Transfer,
+    TronTriggerSmartContract, UserRef, UtilaClient, Vault, VaultId, Wallet, WalletAddress,
+    WalletId, XrplRaw,
 };
 
 /// Who must sign the transactions this command initiates. Shared by `transfer` and every
@@ -146,6 +148,8 @@ enum Command {
     },
     /// Get one transaction by id.
     Transaction { vault: String, id: String },
+    /// Get one sponsored EVM submission by id: the transactions broadcast together.
+    EvmSubmission { vault: String, id: String },
     /// Move tokens — cross-chain `assetTransfer`, the normal path (auto idempotency key).
     ///
     /// You give an asset + amount + source/destination; Utila picks the chain from the asset
@@ -595,6 +599,13 @@ async fn run(client: &UtilaClient, command: Command, json: bool) -> Result<()> {
                 .await?;
             emit_one(&transaction_json(tx))?;
         }
+        Command::EvmSubmission { vault, id } => {
+            let submission = client
+                .transactions()
+                .evm_submission(VaultId::new(vault), EvmSubmissionId::new(id))
+                .await?;
+            emit_one(&evm_submission_json(submission))?;
+        }
         Command::Transfer {
             vault,
             asset,
@@ -987,13 +998,99 @@ fn transaction_json(t: Transaction) -> Value {
         "network": t.network.map(|n| n.as_str().to_string()),
         "state": t.state.map(|s| format!("{s:?}")),
         "kind": t.kind.map(|k| format!("{k:?}")),
+        "sub_type": t.sub_type,
         "hash": t.hash,
+        "block_number": t.block_number,
         "created": t.create_time.map(|x| x.to_rfc3339()),
+        "mined": t.mine_time.map(|x| x.to_rfc3339()),
+        "confirmed": t.confirm_time.map(|x| x.to_rfc3339()),
+        "request": t.request.map(request_json),
+        "transfers": t.transfers.into_iter().map(transfer_json).collect::<Vec<_>>(),
+        "evm_transaction": t.evm_transaction.map(evm_transaction_json),
+        "evm_account_delegation": t.evm_account_delegation.map(authorization_json),
         "designated_signers": t
             .designated_signers
             .iter()
             .map(ToString::to_string)
             .collect::<Vec<_>>(),
+    })
+}
+
+fn request_json(r: TransactionRequest) -> Value {
+    json!({
+        "external_id": r.external_id,
+        "source_wallet": r.source_wallet.map(|n| n.to_string()),
+        "sponsor_wallet": r.sponsor_wallet.map(|n| n.to_string()),
+        "evm_submission": r.evm_submission.map(|n| n.to_string()),
+        "blocking_transaction": r.blocking_transaction.map(|n| n.to_string()),
+    })
+}
+
+fn transfer_json(t: Transfer) -> Value {
+    json!({
+        "asset": t.asset.map(|a| a.as_str().to_string()),
+        "amount": t.amount.map(|a| a.to_string()),
+        "source_address": t.source_address,
+        "destination_address": t.destination_address,
+    })
+}
+
+fn evm_transaction_json(t: EvmTransactionDetails) -> Value {
+    json!({
+        "from_address": t.from_address,
+        "to_address": t.to_address,
+        "nonce": t.nonce,
+        "chain_id": t.chain_id,
+        "fee": t.fee.map(gas_json),
+        "authorizations": t
+            .authorizations
+            .into_iter()
+            .map(authorization_json)
+            .collect::<Vec<_>>(),
+    })
+}
+
+fn gas_json(g: EvmGas) -> Value {
+    let EvmGas {
+        gas_limit,
+        gas_used,
+        gas_price,
+        max_fee_per_gas,
+        max_priority_fee_per_gas,
+    } = g;
+    json!({
+        "gas_limit": gas_limit,
+        "gas_used": gas_used,
+        "gas_price": gas_price,
+        "max_fee_per_gas": max_fee_per_gas,
+        "max_priority_fee_per_gas": max_priority_fee_per_gas,
+    })
+}
+
+fn authorization_json(a: EvmAuthorization) -> Value {
+    let EvmAuthorization {
+        signer,
+        contract_address,
+        chain_id,
+        nonce,
+    } = a;
+    json!({
+        "signer": signer,
+        "contract_address": contract_address,
+        "chain_id": chain_id,
+        "nonce": nonce,
+    })
+}
+
+fn evm_submission_json(s: EvmSubmission) -> Value {
+    let names = |list: Vec<ResourceName<TransactionRef>>| {
+        list.iter().map(ToString::to_string).collect::<Vec<_>>()
+    };
+    json!({
+        "name": s.name.to_string(),
+        "authorization_transactions": names(s.authorization_transactions),
+        "user_op_transactions": names(s.user_op_transactions),
+        "last_submitting_transaction": s.last_submitting_transaction.map(|n| n.to_string()),
     })
 }
 

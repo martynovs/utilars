@@ -561,3 +561,182 @@ async fn transactions_stream_honors_starting_page_token() {
         .unwrap();
     assert_eq!(names, vec!["vaults/abc/transactions/tx9".to_string()]);
 }
+
+/// Fetch `vaults/abc/transactions/tx1` from a mock server that answers only a `view=FULL` read.
+async fn get_full(transaction: serde_json::Value) -> utilars::Transaction {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v2/vaults/abc/transactions/tx1"))
+        .and(query_param("view", "FULL"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(json!({ "transaction": transaction })),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    client(&server.uri())
+        .transactions()
+        .get(VaultId::new("abc"), utilars::TransactionId::new("tx1"))
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn transactions_get_curates_a_sponsored_submitting_transaction() {
+    let tx = get_full(json!({
+        "name": "vaults/abc/transactions/tx1",
+        "subType": "SUBMITTING_TRANSACTION",
+        "request": {
+            "sourceWallet": "vaults/abc/wallets/sponsor",
+            "sponsorWallet": "vaults/abc/wallets/sponsor",
+            "evmSubmissionDetails": "vaults/abc/evmSubmissionDetails/s1",
+            "blockingTransaction": "vaults/abc/transactions/tx0"
+        },
+        "evmTransaction": {
+            "fromAddress": { "value": "0xaaa" },
+            "toAddress": { "value": "0xbbb" },
+            "nonce": "2",
+            "chainId": "1",
+            "fee": {
+                "gasLimit": "200000",
+                "gasUsed": "116130",
+                "gasPrice": "0x168571f7",
+                "maxFeePerGas": "0x2ad0ab9e",
+                "maxPriorityFeePerGas": "0x3211620"
+            },
+            "authorizationDetails": { "authorizationList": [{
+                "signer": { "value": "0xccc" },
+                "contractAddress": { "value": "0xbbb" },
+                "chainId": "1",
+                "nonce": "0"
+            }] }
+        }
+    }))
+    .await;
+
+    assert_eq!(tx.sub_type.as_deref(), Some("SUBMITTING_TRANSACTION"));
+    let request = tx.request.unwrap();
+    assert_eq!(
+        request.sponsor_wallet.unwrap().to_string(),
+        "vaults/abc/wallets/sponsor"
+    );
+    assert_eq!(
+        request.evm_submission.unwrap().as_ref().unwrap().submission,
+        utilars::EvmSubmissionId::new("s1")
+    );
+    assert_eq!(
+        request.blocking_transaction.unwrap().to_string(),
+        "vaults/abc/transactions/tx0"
+    );
+    let evm = tx.evm_transaction.unwrap();
+    assert_eq!(evm.from_address.as_deref(), Some("0xaaa"));
+    assert_eq!(evm.to_address.as_deref(), Some("0xbbb"));
+    assert_eq!(evm.nonce.as_deref(), Some("2"));
+    assert_eq!(evm.chain_id.as_deref(), Some("1"));
+    let fee = evm.fee.unwrap();
+    assert_eq!(fee.gas_limit.as_deref(), Some("200000"));
+    assert_eq!(fee.gas_used.as_deref(), Some("116130"));
+    assert_eq!(fee.gas_price.as_deref(), Some("0x168571f7"));
+    assert_eq!(fee.max_fee_per_gas.as_deref(), Some("0x2ad0ab9e"));
+    assert_eq!(fee.max_priority_fee_per_gas.as_deref(), Some("0x3211620"));
+    assert_eq!(evm.authorizations.len(), 1);
+    assert_eq!(evm.authorizations[0].signer.as_deref(), Some("0xccc"));
+    assert_eq!(
+        evm.authorizations[0].contract_address.as_deref(),
+        Some("0xbbb")
+    );
+    assert_eq!(evm.authorizations[0].chain_id.as_deref(), Some("1"));
+    assert_eq!(evm.authorizations[0].nonce.as_deref(), Some("0"));
+    assert!(tx.evm_account_delegation.is_none());
+}
+
+#[tokio::test]
+async fn transactions_get_curates_an_account_delegation() {
+    let tx = get_full(json!({
+        "name": "vaults/abc/transactions/tx1",
+        "subType": "EVM_ACCOUNT_DELEGATION",
+        "evmAccountDelegation": {
+            "signerAddress": { "value": "0xccc" },
+            "contractAddress": { "value": "0xbbb" },
+            "chainId": "1",
+            "nonce": "0"
+        }
+    }))
+    .await;
+
+    let delegation = tx.evm_account_delegation.unwrap();
+    assert_eq!(delegation.signer.as_deref(), Some("0xccc"));
+    assert_eq!(delegation.contract_address.as_deref(), Some("0xbbb"));
+    assert_eq!(delegation.chain_id.as_deref(), Some("1"));
+    assert_eq!(delegation.nonce.as_deref(), Some("0"));
+    assert!(tx.evm_transaction.is_none());
+}
+
+#[tokio::test]
+async fn transactions_get_reads_empty_evm_fields_as_absent() {
+    let tx = get_full(json!({
+        "name": "vaults/abc/transactions/tx1",
+        "request": { "sponsorWallet": "", "evmSubmissionDetails": "", "blockingTransaction": "" },
+        "evmTransaction": { "fromAddress": { "value": "" }, "fee": { "gasPrice": "" } }
+    }))
+    .await;
+
+    let request = tx.request.unwrap();
+    assert!(request.sponsor_wallet.is_none());
+    assert!(request.evm_submission.is_none());
+    assert!(request.blocking_transaction.is_none());
+    let evm = tx.evm_transaction.unwrap();
+    assert!(evm.from_address.is_none());
+    assert!(evm.to_address.is_none());
+    assert!(evm.fee.unwrap().gas_price.is_none());
+    assert!(evm.authorizations.is_empty());
+}
+
+/// Fetch submission `s1` from a mock server answering with `body`.
+async fn get_submission(body: serde_json::Value) -> utilars::Result<utilars::EvmSubmission> {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v2/vaults/abc/evmSubmissionDetails/s1"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(body))
+        .mount(&server)
+        .await;
+    client(&server.uri())
+        .transactions()
+        .evm_submission(VaultId::new("abc"), utilars::EvmSubmissionId::new("s1"))
+        .await
+}
+
+#[tokio::test]
+async fn transactions_evm_submission_lists_its_members() {
+    let submission = get_submission(json!({ "evmSubmissionDetails": {
+        "name": "vaults/abc/evmSubmissionDetails/s1",
+        "authorizationTransactions": ["vaults/abc/transactions/auth"],
+        "userOpTransactions": ["vaults/abc/transactions/op"],
+        "lastSubmittingTransaction": "vaults/abc/transactions/submit"
+    } }))
+    .await
+    .unwrap();
+
+    assert_eq!(
+        submission.name.to_string(),
+        "vaults/abc/evmSubmissionDetails/s1"
+    );
+    assert_eq!(
+        submission.authorization_transactions[0].to_string(),
+        "vaults/abc/transactions/auth"
+    );
+    assert_eq!(
+        submission.user_op_transactions[0].to_string(),
+        "vaults/abc/transactions/op"
+    );
+    assert_eq!(
+        submission.last_submitting_transaction.unwrap().to_string(),
+        "vaults/abc/transactions/submit"
+    );
+}
+
+#[tokio::test]
+async fn transactions_evm_submission_missing_from_response_is_an_error() {
+    let error = get_submission(json!({})).await.unwrap_err();
+    assert!(error.to_string().contains("evm_submission_details"));
+}

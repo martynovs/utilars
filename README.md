@@ -85,7 +85,7 @@ Everything hangs off `UtilaClient` as grouped, typed sub-clients:
 | `client.vaults()` | `list` · `stream` · `get` |
 | `client.wallets()` | `list` · `stream` · `get` · `create` · `list_addresses` · `create_address` · `archive` |
 | `client.balances()` | `query` · `query_wallet_balances` · `query_wallet_address_balances` · `query_wallet_utxos` · `refresh_asset_address_balance` |
-| `client.transactions()` | per-kind sends (`asset_transfer`, `evm`, `tron`, …) · `get` · `list`/`stream` · `batch_get` · `cancel` · `publish` · `replace` · `vote` · `estimate_fee` · `latest_simulation` · `aml_screening` |
+| `client.transactions()` | per-kind sends (`asset_transfer`, `evm`, `tron`, …) · `get` · `evm_submission` · `list`/`stream` · `batch_get` · `cancel` · `publish` · `replace` · `vote` · `estimate_fee` · `latest_simulation` · `aml_screening` |
 | `client.networks()` | `list`/`stream` · `get` · vault-scoped variants |
 | `client.address_book()` | `list`/`stream` · `get_many` · `batch_create` · `batch_create_unsigned` · `batch_add_to_group` |
 | `client.assets()` | `get` · `get_for_vault` · `batch_get` |
@@ -230,6 +230,8 @@ export UTILA_PRIVATE_KEY_PATH=/path/to/key.pem        # local PEM (file)
 
 cargo run --example utilars -- vaults
 cargo run --example utilars -- balances <vault-id>
+cargo run --example utilars -- transaction <vault-id> <transaction-id>       # gas, sponsor, submission
+cargo run --example utilars -- evm-submission <vault-id> <submission-id>    # sponsored EVM bundle
 cargo run --example utilars -- transfer <vault-id> --asset … --from … --to … --amount 1.5
 cargo run --example utilars -- send evm <vault-id> --from … --network … --to 0xContract --data 0x…
 ```
