@@ -257,7 +257,7 @@ impl From<V2TransactionRequest> for TransactionRequest {
                 .filter(|s| !s.is_empty())
                 .map(ResourceName::parse),
             evm_submission: r
-                .evm_submission_details
+                .evm_submission
                 .filter(|s| !s.is_empty())
                 .map(ResourceName::parse),
             blocking_transaction: r
@@ -586,15 +586,15 @@ impl<'a> Transactions<'a> {
         let resp = self
             .client
             .call(|api| {
-                api.transactions_get_evm_submission_details()
+                api.transactions_get_evm_submission()
                     .vault_id(vault.as_str())
-                    .evm_submission_detail_id(submission.as_str())
+                    .evm_submission_id(submission.as_str())
                     .send()
             })
             .await?;
-        resp.evm_submission_details
+        resp.evm_submission
             .map(EvmSubmission::from)
-            .ok_or_else(|| missing("evm_submission_details"))
+            .ok_or_else(|| missing("evm_submission"))
     }
 
     /// Get several transactions in a vault by id.

@@ -19,7 +19,7 @@ use crate::assets::{Asset, ResolvedAsset};
 use crate::client::UtilaClient;
 use crate::error::{ApiError, Result};
 use crate::generated::types::{
-    Apiv2Utxo, BalancesQueryWalletAddressBalancesBody, BalancesQueryWalletBalancesBody,
+    ApiV2utxo, BalancesQueryWalletAddressBalancesBody, BalancesQueryWalletBalancesBody,
     BalancesQueryWalletUtxOsBody, BalancesRefreshAssetAddressBalanceBody, V2Balance,
     V2QueryBalancesResponse, V2QueryWalletAddressBalancesResponse, V2QueryWalletBalancesResponse,
     V2QueryWalletUtxOsResponse, V2RefreshAssetAddressBalanceResponse, V2UtxoState,
@@ -98,8 +98,8 @@ impl From<V2UtxoState> for UtxoState {
     }
 }
 
-impl From<Apiv2Utxo> for Utxo {
-    fn from(u: Apiv2Utxo) -> Self {
+impl From<ApiV2utxo> for Utxo {
+    fn from(u: ApiV2utxo) -> Self {
         Self {
             wallet_address: ResourceName::parse(u.wallet_address.unwrap_or_default()),
             network: u.network.filter(|s| !s.is_empty()).map(NetworkId::from),

@@ -100,7 +100,7 @@ pub enum TronResource {
     Energy,
 }
 
-impl From<TronResource> for g::Apiv2TronTransactionTronResourceEnum {
+impl From<TronResource> for g::ApiV2TronTransactionTronResourceEnum {
     fn from(r: TronResource) -> Self {
         match r {
             TronResource::Bandwidth => Self::Bandwidth,
@@ -118,9 +118,9 @@ pub struct TronFreeze {
     pub resource: TronResource,
 }
 
-impl From<TronFreeze> for g::Apiv2TronTransactionFreezeBalanceV2 {
+impl From<TronFreeze> for g::ApiV2TronTransactionFreezeBalanceV2 {
     fn from(t: TronFreeze) -> Self {
-        g::Apiv2TronTransactionFreezeBalanceV2 {
+        g::ApiV2TronTransactionFreezeBalanceV2 {
             amount: t.amount,
             owner_address: t.owner_address,
             resource: t.resource.into(),
@@ -128,9 +128,9 @@ impl From<TronFreeze> for g::Apiv2TronTransactionFreezeBalanceV2 {
     }
 }
 
-impl From<TronFreeze> for g::Apiv2TronTransactionUnfreezeBalanceV2 {
+impl From<TronFreeze> for g::ApiV2TronTransactionUnfreezeBalanceV2 {
     fn from(t: TronFreeze) -> Self {
-        g::Apiv2TronTransactionUnfreezeBalanceV2 {
+        g::ApiV2TronTransactionUnfreezeBalanceV2 {
             amount: t.amount,
             owner_address: t.owner_address,
             resource: t.resource.into(),
@@ -149,9 +149,9 @@ pub struct TronDelegate {
     pub lock_period: Option<String>,
 }
 
-impl From<TronDelegate> for g::Apiv2TronTransactionDelegateResource {
+impl From<TronDelegate> for g::ApiV2TronTransactionDelegateResource {
     fn from(t: TronDelegate) -> Self {
-        g::Apiv2TronTransactionDelegateResource {
+        g::ApiV2TronTransactionDelegateResource {
             amount: t.amount,
             lock: t.lock,
             lock_period: t.lock_period,
@@ -171,9 +171,9 @@ pub struct TronUndelegate {
     pub resource: TronResource,
 }
 
-impl From<TronUndelegate> for g::Apiv2TronTransactionUnDelegateResource {
+impl From<TronUndelegate> for g::ApiV2TronTransactionUnDelegateResource {
     fn from(t: TronUndelegate) -> Self {
-        g::Apiv2TronTransactionUnDelegateResource {
+        g::ApiV2TronTransactionUnDelegateResource {
             amount: t.amount,
             owner_address: t.owner_address,
             receiver_address: t.receiver_address,
@@ -189,9 +189,9 @@ pub struct TronVote {
     pub vote_count: String,
 }
 
-impl From<TronVote> for g::Apiv2TronTransactionVoteWitnessVote {
+impl From<TronVote> for g::ApiV2TronTransactionVoteWitnessVote {
     fn from(t: TronVote) -> Self {
-        g::Apiv2TronTransactionVoteWitnessVote {
+        g::ApiV2TronTransactionVoteWitnessVote {
             vote_address: t.vote_address,
             vote_count: t.vote_count,
         }
@@ -207,9 +207,9 @@ pub struct TronContractCall {
     pub call_value: Option<String>,
 }
 
-impl From<TronContractCall> for g::Apiv2TronTransactionTriggerSmartContract {
+impl From<TronContractCall> for g::ApiV2TronTransactionTriggerSmartContract {
     fn from(t: TronContractCall) -> Self {
-        g::Apiv2TronTransactionTriggerSmartContract {
+        g::ApiV2TronTransactionTriggerSmartContract {
             call_value: t.call_value,
             contract_address: t.contract_address,
             data: t.data,
@@ -218,11 +218,11 @@ impl From<TronContractCall> for g::Apiv2TronTransactionTriggerSmartContract {
     }
 }
 
-impl From<TronTransaction> for g::Apiv2TronTransaction {
+impl From<TronTransaction> for g::ApiV2TronTransaction {
     fn from(t: TronTransaction) -> Self {
-        // `Apiv2TronTransaction` doesn't derive `Default` in the types module, so spell out
+        // `ApiV2TronTransaction` doesn't derive `Default` in the types module, so spell out
         // the all-`None` action fields; exactly one is set from the curated `action` below.
-        let mut out = g::Apiv2TronTransaction {
+        let mut out = g::ApiV2TronTransaction {
             network: t.network.as_str().to_string(),
             publish: t.publish,
             cancel_all_unfreeze_v2: None,
@@ -241,7 +241,7 @@ impl From<TronTransaction> for g::Apiv2TronTransaction {
             TronAction::DelegateResource(d) => out.delegate_resource = Some(d.into()),
             TronAction::UndelegateResource(d) => out.undelegate_resource = Some(d.into()),
             TronAction::VoteWitness(votes) => {
-                out.vote_witness = Some(g::Apiv2TronTransactionVoteWitness {
+                out.vote_witness = Some(g::ApiV2TronTransactionVoteWitness {
                     owner_address: votes
                         .first()
                         .map(|v| v.vote_address.clone())
@@ -251,15 +251,15 @@ impl From<TronTransaction> for g::Apiv2TronTransaction {
             }
             TronAction::WithdrawBalance { owner_address } => {
                 out.withdraw_balance =
-                    Some(g::Apiv2TronTransactionWithdrawBalance { owner_address });
+                    Some(g::ApiV2TronTransactionWithdrawBalance { owner_address });
             }
             TronAction::WithdrawExpireUnfreeze { owner_address } => {
                 out.withdraw_expire_unfreeze =
-                    Some(g::Apiv2TronTransactionWithdrawExpireUnfreeze { owner_address });
+                    Some(g::ApiV2TronTransactionWithdrawExpireUnfreeze { owner_address });
             }
             TronAction::CancelAllUnfreezeV2 { owner_address } => {
                 out.cancel_all_unfreeze_v2 =
-                    Some(g::Apiv2TronTransactionCancelAllUnfreezeV2 { owner_address });
+                    Some(g::ApiV2TronTransactionCancelAllUnfreezeV2 { owner_address });
             }
             TronAction::TriggerSmartContract(c) => out.trigger_smart_contract = Some(c.into()),
         }

@@ -573,6 +573,7 @@ impl CreateWalletBuilder<'_> {
             external: self.external,
             has_frozen_assets: None,
             incomplete_value: None,
+            labels: Vec::new(),
             name: None,
             networks: self
                 .networks

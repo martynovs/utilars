@@ -608,13 +608,13 @@ mod tests {
 
     #[test]
     fn tron_resource_both_variants_map() {
-        let b: g::Apiv2TronTransactionTronResourceEnum = TronResource::Bandwidth.into();
-        let e: g::Apiv2TronTransactionTronResourceEnum = TronResource::Energy.into();
+        let b: g::ApiV2TronTransactionTronResourceEnum = TronResource::Bandwidth.into();
+        let e: g::ApiV2TronTransactionTronResourceEnum = TronResource::Energy.into();
         assert!(matches!(
             b,
-            g::Apiv2TronTransactionTronResourceEnum::Bandwidth
+            g::ApiV2TronTransactionTronResourceEnum::Bandwidth
         ));
-        assert!(matches!(e, g::Apiv2TronTransactionTronResourceEnum::Energy));
+        assert!(matches!(e, g::ApiV2TronTransactionTronResourceEnum::Energy));
     }
 
     #[test]

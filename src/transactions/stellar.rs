@@ -239,18 +239,18 @@ pub struct StellarTimeBounds {
     pub min_unix_time: Option<String>,
 }
 
-impl From<StellarTimeBounds> for g::Apiv2StellarTimeBounds {
+impl From<StellarTimeBounds> for g::ApiV2StellarTimeBounds {
     fn from(t: StellarTimeBounds) -> Self {
-        g::Apiv2StellarTimeBounds {
+        g::ApiV2StellarTimeBounds {
             max_unix_time: t.max_unix_time,
             min_unix_time: t.min_unix_time,
         }
     }
 }
 
-impl From<StellarTransaction> for g::Apiv2StellarTransaction {
+impl From<StellarTransaction> for g::ApiV2StellarTransaction {
     fn from(t: StellarTransaction) -> Self {
-        g::Apiv2StellarTransaction {
+        g::ApiV2StellarTransaction {
             fee: t.fee,
             memo: t.memo.map(Into::into),
             network: t.network.as_str().to_string(),

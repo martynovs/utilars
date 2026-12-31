@@ -91,6 +91,7 @@ impl From<BatchAssetTransfer> for g::V2BatchAssetTransfer {
             asset: AssetRef::resource_name(&t.asset),
             source: t.source.to_wire(),
             destinations: t.destinations.into_iter().map(Into::into).collect(),
+            sponsor: None,
         }
     }
 }
@@ -107,9 +108,9 @@ pub struct ExchangeWithdrawal {
     pub pay_fee_from_amount: Option<bool>,
 }
 
-impl From<ExchangeWithdrawal> for g::Apiv2ExchangeWithdrawal {
+impl From<ExchangeWithdrawal> for g::ApiV2ExchangeWithdrawal {
     fn from(t: ExchangeWithdrawal) -> Self {
-        g::Apiv2ExchangeWithdrawal {
+        g::ApiV2ExchangeWithdrawal {
             amount: t.amount.to_string(),
             asset: AssetRef::resource_name(&t.asset),
             destination: t.destination,

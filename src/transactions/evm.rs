@@ -18,9 +18,9 @@ pub struct EvmTransaction {
     pub publish: Option<bool>,
 }
 
-impl From<EvmTransaction> for g::Apiv2EvmTransaction {
+impl From<EvmTransaction> for g::ApiV2evmTransaction {
     fn from(t: EvmTransaction) -> Self {
-        g::Apiv2EvmTransaction {
+        g::ApiV2evmTransaction {
             authorization_details: None,
             data: t.data,
             from_address: t.from_address,
@@ -78,9 +78,9 @@ pub struct EvmAccountDelegation {
     pub offset_nonce: Option<bool>,
 }
 
-impl From<EvmAccountDelegation> for g::Apiv2EvmAccountDelegation {
+impl From<EvmAccountDelegation> for g::ApiV2evmAccountDelegation {
     fn from(t: EvmAccountDelegation) -> Self {
-        g::Apiv2EvmAccountDelegation {
+        g::ApiV2evmAccountDelegation {
             chain_id: t.chain_id,
             contract_address: t.contract_address,
             from_address: t.from_address,

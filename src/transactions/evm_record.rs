@@ -3,7 +3,7 @@
 //! structs for initiating EVM transactions live in [`super::evm`].
 
 use crate::generated::types::{
-    Apiv2Address, V2EvmSubmissionDetails, V2EvmTransactionGas, V2TransactionEvmAccountDelegation,
+    ApiV2Address, V2EvmSubmission, V2EvmTransactionGas, V2TransactionEvmAccountDelegation,
     V2TransactionEvmTransaction, V2TransactionEvmTransactionAuthorization,
 };
 use crate::resource::{EvmSubmissionRef, ResourceName, TransactionRef};
@@ -108,10 +108,10 @@ pub struct EvmSubmission {
     pub last_submitting_transaction: Option<ResourceName<TransactionRef>>,
 }
 
-impl From<V2EvmSubmissionDetails> for EvmSubmission {
-    fn from(s: V2EvmSubmissionDetails) -> Self {
+impl From<V2EvmSubmission> for EvmSubmission {
+    fn from(s: V2EvmSubmission) -> Self {
         Self {
-            name: ResourceName::parse(s.name),
+            name: ResourceName::parse(s.name.unwrap_or_default()),
             authorization_transactions: transaction_names(s.authorization_transactions),
             user_op_transactions: transaction_names(s.user_op_transactions),
             last_submitting_transaction: text(s.last_submitting_transaction)
@@ -124,7 +124,7 @@ fn text(value: Option<String>) -> Option<String> {
     value.filter(|s| !s.is_empty())
 }
 
-fn address(value: Option<Apiv2Address>) -> Option<String> {
+fn address(value: Option<ApiV2Address>) -> Option<String> {
     text(value.and_then(|a| a.value))
 }
 

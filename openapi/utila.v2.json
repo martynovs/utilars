@@ -109,7 +109,7 @@
           "address": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "Input address."
@@ -135,7 +135,7 @@
           "address": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "Output address."
@@ -226,7 +226,7 @@
       "BalancesQueryBalancesBody": {
         "properties": {
           "filter": {
-            "description": "Filter results using EBNF syntax.\n\nSupported functions:\n* `asset(asset_name)` (example: `asset(\"assets/native.ethereum-mainnet\")`)\n* `network(network_name)` (example: `network(\"networks/ethereum-mainnet\")`)\n* `wallet_external()` (example: `wallet_external()`)",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported functions:\n* `asset(asset_name)` (example: `asset(\"assets/native.ethereum-mainnet\")`)\n* `network(network_name)` (example: `network(\"networks/ethereum-mainnet\")`)\n* `wallet_external()` (example: `wallet_external()`)",
             "type": "string"
           },
           "includeReferencedResources": {
@@ -248,7 +248,7 @@
       "BalancesQueryWalletAddressBalancesBody": {
         "properties": {
           "filter": {
-            "description": "Filter results using EBNF syntax.\n\nSupported functions:\n* `asset(asset_name)` (example: `asset(\"assets/native.ethereum-mainnet\")`)\n* `network(network_name)` (example: `network(\"networks/ethereum-mainnet\")`)\n* `wallet_external()` (example: `wallet_external()`)",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported functions:\n* `asset(asset_name)` (example: `asset(\"assets/native.ethereum-mainnet\")`)\n* `network(network_name)` (example: `network(\"networks/ethereum-mainnet\")`)\n* `wallet_external()` (example: `wallet_external()`)",
             "type": "string"
           },
           "includeReferencedResources": {
@@ -270,7 +270,7 @@
       "BalancesQueryWalletBalancesBody": {
         "properties": {
           "filter": {
-            "description": "Filter results using EBNF syntax.\n\nSupported functions:\n* `asset(asset_name)` (example: `asset(\"assets/native.ethereum-mainnet\")`)\n* `network(network_name)` (example: `network(\"networks/ethereum-mainnet\")`)\n* `wallet_external()` (example: `wallet_external()`)",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported functions:\n* `asset(asset_name)` (example: `asset(\"assets/native.ethereum-mainnet\")`)\n* `network(network_name)` (example: `network(\"networks/ethereum-mainnet\")`)\n* `wallet_external()` (example: `wallet_external()`)",
             "type": "string"
           },
           "includeReferencedResources": {
@@ -292,7 +292,7 @@
       "BalancesQueryWalletUTXOsBody": {
         "properties": {
           "filter": {
-            "description": "Filter results using EBNF syntax.\n\nSupported fields:\n* `txHash` (example: `txHash = \"60887d40d469af2b52cf7dc35e6c33241610aa22ca0c8d0d5e4d9027e91c2946\"`)\n* `address` (example: `address = \"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\"`)\n* `state` (example: `state = AVAILABLE OR state = FROZEN`)",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported fields:\n* `txHash` (example: `txHash = \"60887d40d469af2b52cf7dc35e6c33241610aa22ca0c8d0d5e4d9027e91c2946\"`)\n* `address` (example: `address = \"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\"`)\n* `state` (example: `state = AVAILABLE OR state = FROZEN`)",
             "type": "string"
           },
           "includeReferencedResources": {
@@ -369,24 +369,7 @@
         "title": "BatchTransferDestination",
         "type": "object"
       },
-      "DecodedCallArg": {
-        "properties": {
-          "name": {
-            "title": "The name of the argument, for example: \"dest\"",
-            "type": "string"
-          },
-          "type": {
-            "title": "The type of the argument, for example: \"AccountId\"",
-            "type": "string"
-          },
-          "value": {
-            "title": "The value of the argument as a hex encoded byte array, for example: \"0x1234\"",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "EVMUtilaDelegatedCallsCallRaw": {
+      "CallRaw": {
         "description": "Raw call data.",
         "properties": {
           "data": {
@@ -405,6 +388,23 @@
         "required": [
           "toAddress"
         ],
+        "type": "object"
+      },
+      "DecodedCallArg": {
+        "properties": {
+          "name": {
+            "title": "The name of the argument, for example: \"dest\"",
+            "type": "string"
+          },
+          "type": {
+            "title": "The type of the argument, for example: \"AccountId\"",
+            "type": "string"
+          },
+          "value": {
+            "title": "The value of the argument as a hex encoded byte array, for example: \"0x1234\"",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "GasStationsRefreshGasStationBalanceBody": {
@@ -444,13 +444,28 @@
       "OperationBody": {
         "properties": {
           "changeTrust": {
-            "$ref": "#/components/schemas/OperationBodyChangeTrust"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationBodyChangeTrust"
+              }
+            ],
+            "x-protoOneof": "type"
           },
           "createAccount": {
-            "$ref": "#/components/schemas/OperationBodyCreateAccount"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationBodyCreateAccount"
+              }
+            ],
+            "x-protoOneof": "type"
           },
           "payment": {
-            "$ref": "#/components/schemas/OperationBodyPayment"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationBodyPayment"
+              }
+            ],
+            "x-protoOneof": "type"
           },
           "raw": {
             "format": "byte",
@@ -458,10 +473,20 @@
             "x-protoOneof": "type"
           },
           "sep41Payment": {
-            "$ref": "#/components/schemas/OperationBodySEP41Payment"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationBodySEP41Payment"
+              }
+            ],
+            "x-protoOneof": "type"
           },
           "sep41TokenApproval": {
-            "$ref": "#/components/schemas/OperationBodySEP41TokenApproval"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationBodySEP41TokenApproval"
+              }
+            ],
+            "x-protoOneof": "type"
           }
         },
         "type": "object"
@@ -591,19 +616,44 @@
       "StellarTransactionDecodedOperationBody": {
         "properties": {
           "changeTrust": {
-            "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodyChangeTrust"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodyChangeTrust"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "createAccount": {
-            "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodyCreateAccount"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodyCreateAccount"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "payment": {
-            "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodyPayment"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodyPayment"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "sep41Payment": {
-            "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodySEP41Payment"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodySEP41Payment"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "sep41TokenApproval": {
-            "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodySEP41TokenApproval"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StellarTransactionDecodedOperationBodySEP41TokenApproval"
+              }
+            ],
+            "x-protoOneof": "operation"
           }
         },
         "type": "object"
@@ -632,7 +682,7 @@
       "StellarTransactionDecodedOperationBodyCreateAccount": {
         "properties": {
           "destinationAddress": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "startingBalance": {
             "type": "string"
@@ -655,7 +705,7 @@
             "type": "string"
           },
           "destinationAddress": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           }
         },
         "type": "object"
@@ -674,7 +724,7 @@
           "destinationAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The destination of funds for the transfer."
@@ -686,7 +736,7 @@
           "sourceAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "title": "The source of funds for the transfer. This address that authorized the\nin case of a `transfer` call (i.e. the spender_address is empty)"
@@ -694,7 +744,7 @@
           "spenderAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address that authorized the transfer by consuming its allowance.\nOnly set when the underlying SEP41 function is `transfer_from`; unset\nfor a plain `transfer` (where the source address authorizes the\ntransfer itself)."
@@ -724,7 +774,7 @@
           "sourceAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address holding the balance the allowance is drawn from (the\nSEP41 `from` argument)."
@@ -732,7 +782,7 @@
           "spenderAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address being authorized to spend the tokens held by\n`source_address`."
@@ -750,7 +800,7 @@
             "type": "string"
           },
           "sourceAccountAddress": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           }
         },
         "type": "object"
@@ -833,7 +883,7 @@
           "address": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address that provides the coins for this input."
@@ -855,7 +905,7 @@
           "address": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address that receives the coins for this output."
@@ -914,29 +964,64 @@
             "type": "boolean"
           },
           "join": {
-            "$ref": "#/components/schemas/TransactionJoinOperation"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionJoinOperation"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "program": {
             "description": "e.g. \"credits.aleo\", \"usad_stablecoin.aleo\".\nThis also identifies the asset being operated on in this transition.",
             "type": "string"
           },
           "transferPrivate": {
-            "$ref": "#/components/schemas/TransactionTransferPrivate"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionTransferPrivate"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "transferPrivateToPublic": {
-            "$ref": "#/components/schemas/TransactionTransferPrivateToPublic"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionTransferPrivateToPublic"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "transferPublic": {
-            "$ref": "#/components/schemas/TransactionTransferPublic"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionTransferPublic"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "transferPublicAsSigner": {
-            "$ref": "#/components/schemas/TransactionTransferPublicAsSigner"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionTransferPublicAsSigner"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "transferPublicToPrivate": {
-            "$ref": "#/components/schemas/TransactionTransferPublicToPrivate"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionTransferPublicToPrivate"
+              }
+            ],
+            "x-protoOneof": "operation"
           },
           "unknown": {
-            "$ref": "#/components/schemas/TransactionUnknownOperation"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionUnknownOperation"
+              }
+            ],
+            "x-protoOneof": "operation"
           }
         },
         "type": "object"
@@ -1006,7 +1091,7 @@
           "sender": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transfer. A `0x`-prefixed hex string address."
@@ -1084,7 +1169,7 @@
             "type": "string"
           },
           "payer": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "priorityFeeMicrocredits": {
             "type": "string"
@@ -1108,7 +1193,7 @@
             "type": "array"
           },
           "owner": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           }
         },
         "type": "object"
@@ -1161,7 +1246,7 @@
           "fromAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transfer. A `0x`-prefixed hex string address.\nThe extrinsic dispatcher's address."
@@ -1196,7 +1281,7 @@
           "sender": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transfer. A `0x`-prefixed hex string address."
@@ -1217,7 +1302,8 @@
                 "$ref": "#/components/schemas/ThetaTransactionSendTransaction"
               }
             ],
-            "description": "A send transaction that transfers THETA and TFUEL coins between addresses."
+            "description": "A send transaction that transfers THETA and TFUEL coins between addresses.",
+            "x-protoOneof": "details"
           }
         },
         "type": "object"
@@ -1231,7 +1317,7 @@
           "approverAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the approver."
@@ -1252,7 +1338,7 @@
           "spenderAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the spender."
@@ -1280,7 +1366,7 @@
           "sender": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "Ths source address of the transaction."
@@ -1337,7 +1423,7 @@
           "destinationAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "Transfer destination address."
@@ -1357,7 +1443,7 @@
           "sourceAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "Transfer source address. Not populated for BTC transactions."
@@ -1376,10 +1462,10 @@
             "type": "string"
           },
           "recipient": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "sender": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "sentAmount": {
             "description": "Amount received by the recipient.",
@@ -1395,10 +1481,10 @@
             "type": "string"
           },
           "recipient": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "sender": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "sentAmount": {
             "description": "Amount credited to the recipient's public account.",
@@ -1413,10 +1499,10 @@
             "type": "string"
           },
           "recipient": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "sender": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           }
         },
         "type": "object"
@@ -1427,10 +1513,10 @@
             "type": "string"
           },
           "recipient": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "signer": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           }
         },
         "type": "object"
@@ -1441,10 +1527,10 @@
             "type": "string"
           },
           "recipient": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           },
           "sender": {
-            "$ref": "#/components/schemas/apiv2Address"
+            "$ref": "#/components/schemas/apiV2Address"
           }
         },
         "type": "object"
@@ -1707,7 +1793,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -1715,7 +1801,7 @@
           "toAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The recipient address.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -1752,6 +1838,36 @@
         "required": [
           "network",
           "format"
+        ],
+        "type": "object"
+      },
+      "WalletLabelColorEnum": {
+        "enum": [
+          "PINK",
+          "PURPLE",
+          "LIGHT_BLUE",
+          "DARK_BLUE",
+          "TEAL",
+          "GREEN",
+          "OLIVE",
+          "ORANGE",
+          "BROWN",
+          "GRAY"
+        ],
+        "type": "string"
+      },
+      "WalletLabelsBatchCreateWalletLabelsBody": {
+        "properties": {
+          "walletLabels": {
+            "description": "Labels to create.\n\nEach `display_name` is trimmed, must be unique within the vault using\ncase-insensitive comparison, and is applied only after the returned vault\naction is approved. `color` is required. Duplicate names in\nthe same request or vault are rejected. A vault can have up to 100 labels.",
+            "items": {
+              "$ref": "#/components/schemas/v2WalletLabel"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "walletLabels"
         ],
         "type": "object"
       },
@@ -1897,6 +2013,18 @@
         ],
         "type": "object"
       },
+      "WalletsSetWalletLabelsBody": {
+        "properties": {
+          "labels": {
+            "description": "Labels that should be assigned to this wallet.\n\nFormat: `vaults/{vault_id}/walletLabels/{wallet_label_id}`. Labels must\nbelong to the wallet's vault. This sets the wallet's labels. An empty\nlist sets no labels. The wallet can have up to 20 labels after the change.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "WalletsUnarchiveWalletBody": {
         "properties": {
           "allowMissing": {
@@ -1931,7 +2059,7 @@
         ],
         "type": "string"
       },
-      "apiv2Address": {
+      "apiV2Address": {
         "properties": {
           "infoRef": {
             "description": "If it's an address in the vault (e.g., a wallet address), a reference to address information will be listed here.\nAddress information can be fetched from `ReferencedAddressesInfo` map with the reference as the key.\n\nWill be populated only if `includeReferencedResources` is set to `true`.",
@@ -1949,7 +2077,7 @@
         },
         "type": "object"
       },
-      "apiv2BTCPSBT": {
+      "apiV2BTCPSBT": {
         "description": "Sign an externally-created PSBT (Partially Signed Bitcoin Transaction).\n\nBy default Utila signs the PSBT and returns it without broadcasting.\nSet `publish` to true to have Utila automatically broadcast after signing.",
         "properties": {
           "network": {
@@ -1969,7 +2097,7 @@
         ],
         "type": "object"
       },
-      "apiv2EVMAccountDelegation": {
+      "apiV2EVMAccountDelegation": {
         "properties": {
           "chainId": {
             "description": "The chain ID of the transaction.\nIf not provided, the chain ID will be 0 and apply to all chains.",
@@ -1999,12 +2127,12 @@
         ],
         "type": "object"
       },
-      "apiv2EVMTransaction": {
+      "apiV2EVMTransaction": {
         "properties": {
           "authorizationDetails": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2EVMTransactionAuthorizationDetails"
+                "$ref": "#/components/schemas/apiV2EVMTransactionAuthorizationDetails"
               }
             ],
             "description": "The authorization list of the transaction (EIP-7702).\n\nSee: https://eips.ethereum.org/EIPS/eip-7702"
@@ -2054,7 +2182,7 @@
         ],
         "type": "object"
       },
-      "apiv2EVMTransactionAuthorization": {
+      "apiV2EVMTransactionAuthorization": {
         "properties": {
           "address": {
             "description": "The address of the authorization.\n\nA `0x`-prefixed hex string address, (example: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`)",
@@ -2083,12 +2211,12 @@
         ],
         "type": "object"
       },
-      "apiv2EVMTransactionAuthorizationDetails": {
+      "apiV2EVMTransactionAuthorizationDetails": {
         "properties": {
           "authorizationList": {
             "description": "The list of authorizations.",
             "items": {
-              "$ref": "#/components/schemas/apiv2EVMTransactionAuthorization"
+              "$ref": "#/components/schemas/apiV2EVMTransactionAuthorization"
             },
             "type": "array"
           }
@@ -2098,7 +2226,7 @@
         ],
         "type": "object"
       },
-      "apiv2ExchangeWithdrawal": {
+      "apiV2ExchangeWithdrawal": {
         "properties": {
           "amount": {
             "description": "The amount of the asset to withdraw in asset units.",
@@ -2139,7 +2267,7 @@
         ],
         "type": "object"
       },
-      "apiv2SolanaSignMessage": {
+      "apiV2SolanaSignMessage": {
         "properties": {
           "message": {
             "description": "Example: `aGVsbG8=`. (representing `hello`)",
@@ -2157,7 +2285,7 @@
         ],
         "type": "object"
       },
-      "apiv2StellarTimeBounds": {
+      "apiV2StellarTimeBounds": {
         "properties": {
           "maxUnixTime": {
             "description": "Maximum time (Unix timestamp).",
@@ -2175,7 +2303,7 @@
         ],
         "type": "object"
       },
-      "apiv2StellarTransaction": {
+      "apiV2StellarTransaction": {
         "properties": {
           "fee": {
             "description": "Optional fee in stroops. If not provided, the network will determine the fee.",
@@ -2213,7 +2341,7 @@
           "timeBounds": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2StellarTimeBounds"
+                "$ref": "#/components/schemas/apiV2StellarTimeBounds"
               }
             ],
             "description": "Optional timebounds for the transaction."
@@ -2226,7 +2354,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronPersonalSign": {
+      "apiV2TronPersonalSign": {
         "properties": {
           "fromAddress": {
             "description": "The Tron address to sign the message with.\n\nThe message is hashed using the Tron `\\x19TRON Signed Message:\\n<length>` prefix\n(the Tron equivalent of EIP-191 personal_sign, as used by TronWeb's\n`signMessageV2`). To sign a message for a Tron address with the EIP-191\n`\\x19Ethereum Signed Message:\\n<length>` prefix instead, use `EVMPersonalSign`.\n\nCan be one of the following:\n1. A Tron `T`-prefixed base58 address, must be matched by a wallet address in the current vault (example: `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`)\n2. A wallet resource name: `vaults/{vault_id}/wallets/{wallet_id}`\n3. A specific wallet address resource name: `vaults/{vault_id}/wallets/{wallet_id}/addresses/{address_id}`",
@@ -2246,16 +2374,31 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransaction": {
+      "apiV2TronTransaction": {
         "properties": {
           "cancelAllUnfreezeV2": {
-            "$ref": "#/components/schemas/apiv2TronTransactionCancelAllUnfreezeV2"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionCancelAllUnfreezeV2"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "delegateResource": {
-            "$ref": "#/components/schemas/apiv2TronTransactionDelegateResource"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionDelegateResource"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "freezeBalanceV2": {
-            "$ref": "#/components/schemas/apiv2TronTransactionFreezeBalanceV2"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionFreezeBalanceV2"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "network": {
             "description": "The resource name of the network of the transaction.\n\nFormat: `networks/{network_id}`.",
@@ -2267,22 +2410,52 @@
             "type": "boolean"
           },
           "triggerSmartContract": {
-            "$ref": "#/components/schemas/apiv2TronTransactionTriggerSmartContract"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionTriggerSmartContract"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "undelegateResource": {
-            "$ref": "#/components/schemas/apiv2TronTransactionUnDelegateResource"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionUnDelegateResource"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "unfreezeBalanceV2": {
-            "$ref": "#/components/schemas/apiv2TronTransactionUnfreezeBalanceV2"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionUnfreezeBalanceV2"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "voteWitness": {
-            "$ref": "#/components/schemas/apiv2TronTransactionVoteWitness"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionVoteWitness"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "withdrawBalance": {
-            "$ref": "#/components/schemas/apiv2TronTransactionWithdrawBalance"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionWithdrawBalance"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           },
           "withdrawExpireUnfreeze": {
-            "$ref": "#/components/schemas/apiv2TronTransactionWithdrawExpireUnfreeze"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apiV2TronTransactionWithdrawExpireUnfreeze"
+              }
+            ],
+            "x-protoOneof": "tron_transaction_type"
           }
         },
         "required": [
@@ -2290,7 +2463,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionCancelAllUnfreezeV2": {
+      "apiV2TronTransactionCancelAllUnfreezeV2": {
         "properties": {
           "ownerAddress": {
             "description": "The source of the transaction.\n\nCan be one of the following:\n1. A hex string address, must start with 41 (example: `418840E6C55B9ADA326D211D818C34A994AECED808`)\n2. A base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)",
@@ -2302,7 +2475,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionDelegateResource": {
+      "apiV2TronTransactionDelegateResource": {
         "properties": {
           "amount": {
             "description": "The amount of the resource to delegate, in SUN.\n\nExample: `1500000`.",
@@ -2328,7 +2501,7 @@
           "resource": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronTransactionTronResourceEnum"
+                "$ref": "#/components/schemas/apiV2TronTransactionTronResourceEnum"
               }
             ],
             "description": "The type of resource to delegate.\n\nCan be one of the following:\n1. `BANDWIDTH`\n2. `ENERGY`"
@@ -2342,7 +2515,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionFreezeBalanceV2": {
+      "apiV2TronTransactionFreezeBalanceV2": {
         "properties": {
           "amount": {
             "description": "Amount of TRX to be staked, in SUN.\n\nExample: `1500000`.",
@@ -2356,7 +2529,7 @@
           "resource": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronTransactionTronResourceEnum"
+                "$ref": "#/components/schemas/apiV2TronTransactionTronResourceEnum"
               }
             ],
             "description": "The type of resource to obtain by staking TRX.\n\nCan be one of the following:\n1. `BANDWIDTH`\n2. `ENERGY`"
@@ -2369,7 +2542,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionTriggerSmartContract": {
+      "apiV2TronTransactionTriggerSmartContract": {
         "properties": {
           "callValue": {
             "description": "The amount of SUN passed into the contract (1 TRX = 1,000,000 SUN).\n\nExample: `500000`.",
@@ -2396,14 +2569,14 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionTronResourceEnum": {
+      "apiV2TronTransactionTronResourceEnum": {
         "enum": [
           "BANDWIDTH",
           "ENERGY"
         ],
         "type": "string"
       },
-      "apiv2TronTransactionUnDelegateResource": {
+      "apiV2TronTransactionUnDelegateResource": {
         "properties": {
           "amount": {
             "description": "The amount of the delegated resource to undelegate, in SUN.\n\nExample: `1500000`.",
@@ -2421,7 +2594,7 @@
           "resource": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronTransactionTronResourceEnum"
+                "$ref": "#/components/schemas/apiV2TronTransactionTronResourceEnum"
               }
             ],
             "description": "The type of resource to undelegate.\n\nCan be one of the following:\n1. `BANDWIDTH`\n2. `ENERGY`"
@@ -2435,7 +2608,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionUnfreezeBalanceV2": {
+      "apiV2TronTransactionUnfreezeBalanceV2": {
         "properties": {
           "amount": {
             "description": "Amount of TRX to be unstaked, in SUN.\n\nExample: `1500000`.",
@@ -2449,7 +2622,7 @@
           "resource": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronTransactionTronResourceEnum"
+                "$ref": "#/components/schemas/apiV2TronTransactionTronResourceEnum"
               }
             ],
             "description": "The type of resource to unstake TRX from.\n\nWhen you unfreeze (unstake) TRX, you release resources that can be used for transactions.\nThe resources are available for withdrawal after 14 days.\n\nCan be one of the following:\n1. `BANDWIDTH`\n2. `ENERGY`"
@@ -2462,7 +2635,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionVoteWitness": {
+      "apiV2TronTransactionVoteWitness": {
         "properties": {
           "ownerAddress": {
             "description": "Voter address.\n\nCan be one of the following:\n1. A hex string address, must start with 41 (example: `418840E6C55B9ADA326D211D818C34A994AECED808`)\n2. A base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)",
@@ -2471,7 +2644,7 @@
           "votes": {
             "description": "The votes to cast. Max 30 votes.\n\nExample: `[{\"vote_address\": \"418840E6C55B9ADA326D211D818C34A994AECED808\", \"vote_count\": \"1000\"}]`",
             "items": {
-              "$ref": "#/components/schemas/apiv2TronTransactionVoteWitnessVote"
+              "$ref": "#/components/schemas/apiV2TronTransactionVoteWitnessVote"
             },
             "type": "array"
           }
@@ -2482,7 +2655,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionVoteWitnessVote": {
+      "apiV2TronTransactionVoteWitnessVote": {
         "properties": {
           "voteAddress": {
             "description": "The address of Super Representatives to vote for.\n\nCan be one of the following:\n1. A hex string address, must start with 41 (example: `418840E6C55B9ADA326D211D818C34A994AECED808`)\n2. A base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)",
@@ -2500,7 +2673,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionWithdrawBalance": {
+      "apiV2TronTransactionWithdrawBalance": {
         "properties": {
           "ownerAddress": {
             "description": "The source of the transaction.\n\nCan be one of the following:\n1. A hex string address, must start with 41 (example: `418840E6C55B9ADA326D211D818C34A994AECED808`)\n2. A base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)",
@@ -2512,7 +2685,7 @@
         ],
         "type": "object"
       },
-      "apiv2TronTransactionWithdrawExpireUnfreeze": {
+      "apiV2TronTransactionWithdrawExpireUnfreeze": {
         "properties": {
           "ownerAddress": {
             "description": "The source of the transaction.\n\nCan be one of the following:\n1. A hex string address, must start with 41 (example: `418840E6C55B9ADA326D211D818C34A994AECED808`)\n2. A base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)",
@@ -2524,7 +2697,7 @@
         ],
         "type": "object"
       },
-      "apiv2UTXO": {
+      "apiV2UTXO": {
         "description": "Represents an unspent transaction output (UTXO) belonging to a wallet.",
         "properties": {
           "confirmations": {
@@ -2599,7 +2772,7 @@
         },
         "type": "object"
       },
-      "apiv2VaultContext": {
+      "apiV2VaultContext": {
         "properties": {
           "role": {
             "allOf": [
@@ -2626,7 +2799,7 @@
         },
         "type": "object"
       },
-      "googlerpcStatus": {
+      "googleRpcStatus": {
         "description": "The `Status` type defines a logical error model that is suitable for\ndifferent programming environments, including REST APIs and RPC APIs. It is\nused by [gRPC](https://github.com/grpc). Each `Status` message contains\nthree pieces of data: error code, error message, and error details.\n\nYou can find out more about this error model and how to work with it in the\n[API Design Guide](https://cloud.google.com/apis/design/errors).",
         "properties": {
           "code": {
@@ -2649,7 +2822,7 @@
         "type": "object"
       },
       "protobufAny": {
-        "additionalProperties": {},
+        "additionalProperties": true,
         "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(&foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n    // or ...\n    if (any.isSameTypeAs(Foo.getDefaultInstance())) {\n      foo = any.unpack(Foo.getDefaultInstance());\n    }\n\n Example 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\n Example 4: Pack and unpack a message in Go\n\n     foo := &pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := &pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\nJSON\n====\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": <string>,\n      \"lastName\": <string>\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }",
         "properties": {
           "@type": {
@@ -2676,7 +2849,7 @@
           "address": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address that will be affected by the transaction."
@@ -3004,6 +3177,7 @@
             "type": "string"
           },
           "frozenValue": {
+            "description": "The amount of the asset frozen by an AML policy, in decimal form.",
             "example": "0.3",
             "type": "string"
           },
@@ -3089,6 +3263,10 @@
           "source": {
             "description": "The source of the transfer.\n\nCan be one of the following:\n1. A raw string address, (example: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`)\n2. A wallet containing the asset: `vaults/{vault_id}/wallets/{wallet_id}`\n3. A specific wallet address containing the asset: `vaults/{vault_id}/wallets/{wallet_id}/addresses/{address_id}`\n\nFor Bitcoin, only wallet source is supported (the second option).",
             "type": "string"
+          },
+          "sponsor": {
+            "description": "Optional sponsor that will pay transaction fees.\n\nCan be one of the following:\n1. A raw string address (example: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`)\n2. A wallet: `vaults/{vault_id}/wallets/{wallet_id}`\n3. A specific wallet address: `vaults/{vault_id}/wallets/{wallet_id}/addresses/{address_id}`\n4. A gas station: `vaults/{vault_id}/gasStations/{gas_station_id}` (TVM transfers only)\n\nFor TVM transfers, the sponsor must be a gas station in the same vault.\nFor EVM-compatible networks, when set the batch is submitted as a sponsored EIP-7702\nmulti-call (one transfer call per destination) and does not use the Utila batch contract.\nFor other blockchains, the sponsor must be a Utila-managed wallet or address in the same vault\nwith sufficient balance to pay transaction fees.",
+            "type": "string"
           }
         },
         "required": [
@@ -3141,6 +3319,20 @@
               }
             ],
             "description": "The vault action representing the quorum action.",
+            "readOnly": true
+          }
+        },
+        "type": "object"
+      },
+      "v2BatchCreateWalletLabelsResponse": {
+        "properties": {
+          "vaultAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2VaultAction"
+              }
+            ],
+            "description": "Vault action that creates the requested labels after quorum approval.",
             "readOnly": true
           }
         },
@@ -3343,7 +3535,26 @@
       "v2DecodedAptosTransactionPayload": {
         "properties": {
           "entryFunction": {
-            "$ref": "#/components/schemas/v2DecodedAptosEntryFunction"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2DecodedAptosEntryFunction"
+              }
+            ],
+            "x-protoOneof": "details"
+          }
+        },
+        "type": "object"
+      },
+      "v2DeleteWalletLabelResponse": {
+        "properties": {
+          "vaultAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2VaultAction"
+              }
+            ],
+            "description": "Vault action that deletes the label after quorum approval.\n\nWhen a label is deleted, existing wallet assignments for that label are removed.",
+            "readOnly": true
           }
         },
         "type": "object"
@@ -3458,34 +3669,53 @@
         ],
         "type": "object"
       },
-      "v2EVMSubmissionDetails": {
-        "description": "EVMSubmissionDetails describes an EVM submission: the set of transactions\nthat are broadcast together as a single gas-abstracted (sponsored) submission,\nsuch as an EIP-7702 authorization together with the user-operation\ntransactions it authorizes.",
+      "v2EVMSubmission": {
+        "description": "An EVM submission: the set of transactions that are broadcast together as a\nsingle gas-abstracted (sponsored) submission, such as an EIP-7702\nauthorization together with the user-operation transactions it authorizes.",
         "properties": {
           "authorizationTransactions": {
+            "description": "The EIP-7702 authorization transactions of the submission.\n\nFormat: `vaults/{vault_id}/transactions/{transaction_id}`",
             "items": {
               "type": "string"
             },
-            "title": "The authorization transactions (EIP-7702).\nResource names in the format: `vaults/{vault}/transactions/{transaction}`",
+            "readOnly": true,
             "type": "array"
           },
           "lastSubmittingTransaction": {
-            "title": "The most recent submitting transaction that sponsors this submission.\nResource name in the format: `vaults/{vault}/transactions/{transaction}`",
+            "description": "The most recent submitting transaction, which the sponsor signs to broadcast\nthe submission.\n\nFormat: `vaults/{vault_id}/transactions/{transaction_id}`",
+            "readOnly": true,
             "type": "string"
           },
           "name": {
-            "description": "The resource name of the evm submission details.\n\nFormat: `vaults/{vault_id}/evmSubmissionDetails/{submission_id}`",
+            "description": "The resource name of the EVM submission.\n\nFormat: `vaults/{vault_id}/evmSubmissions/{evm_submission_id}`",
+            "readOnly": true,
             "type": "string"
           },
           "userOpTransactions": {
+            "description": "The user-operation transactions of the submission: the messages the user\nsigned, such as delegations and execute calls, which are submitted together\nas one sponsored batch.\n\nFormat: `vaults/{vault_id}/transactions/{transaction_id}`",
             "items": {
               "type": "string"
             },
-            "title": "The user operation transactions that are part of this submission bundle.\nThese are the actual transactions signed by the user (e.g., delegations, execute calls)\nthat will be submitted together as a sponsored transaction batch.\nResource names in the format: `vaults/{vault}/transactions/{transaction}`",
+            "readOnly": true,
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "v2EVMSubmissionRetry": {
+        "description": "Create a new submitting transaction for an EVM submission: the transaction\nthat the sponsor signs to broadcast the submission.\n\nThe first submitting transaction of a submission is created automatically\nonce all of its transactions are signed. Use this to create another one, for\nexample after the previous one failed, or to submit through a different\nsponsor.",
+        "properties": {
+          "evmSubmission": {
+            "description": "The resource name of the EVM submission to retry.\n\nFormat: `vaults/{vault_id}/evmSubmissions/{evm_submission_id}`",
+            "example": "vaults/1b25635a5b3f/evmSubmissions/a1b2c3d4e5f6",
+            "type": "string"
+          },
+          "sponsorAddress": {
+            "description": "The address of the sponsor that pays the gas fees of the new submitting\ntransaction. Defaults to the sponsor of the submission.\n\nFormat: `0x{address}`",
+            "type": "string"
+          }
+        },
         "required": [
-          "name"
+          "evmSubmission"
         ],
         "type": "object"
       },
@@ -3510,7 +3740,7 @@
             "type": "string"
           },
           "gasUsed": {
-            "description": "The amount of gas used by the transaction.",
+            "description": "The total network fee paid, in the native asset (decimal, not gas units or wei), e.g. \"0.000007007117882226\" ETH.",
             "type": "string"
           },
           "maxFeePerGas": {
@@ -3576,7 +3806,7 @@
           "raw": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EVMUtilaDelegatedCallsCallRaw"
+                "$ref": "#/components/schemas/CallRaw"
               }
             ],
             "description": "The raw call to make."
@@ -3648,7 +3878,8 @@
                 "$ref": "#/components/schemas/v2BatchAssetTransfer"
               }
             ],
-            "description": "A batch transfer."
+            "description": "A batch transfer.",
+            "x-protoOneof": "details"
           },
           "assetTransfer": {
             "allOf": [
@@ -3656,7 +3887,8 @@
                 "$ref": "#/components/schemas/v2AssetTransfer"
               }
             ],
-            "description": "An abstract transfer."
+            "description": "An abstract transfer.",
+            "x-protoOneof": "details"
           },
           "btcTransfer": {
             "allOf": [
@@ -3664,15 +3896,17 @@
                 "$ref": "#/components/schemas/v2BTCTransfer"
               }
             ],
-            "description": "A transfer for Bitcoin and similar UTXO-based blockchains, with explicit input control."
+            "description": "A transfer for Bitcoin and similar UTXO-based blockchains, with explicit input control.",
+            "x-protoOneof": "details"
           },
           "evmTransaction": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2EVMTransaction"
+                "$ref": "#/components/schemas/apiV2EVMTransaction"
               }
             ],
-            "description": "An EVM transaction."
+            "description": "An EVM transaction.",
+            "x-protoOneof": "details"
           },
           "evmUtilaDelegatedCalls": {
             "allOf": [
@@ -3680,15 +3914,17 @@
                 "$ref": "#/components/schemas/v2EVMUtilaDelegatedCalls"
               }
             ],
-            "description": "An EVM Utila delegated calls transaction."
+            "description": "An EVM Utila delegated calls transaction.",
+            "x-protoOneof": "details"
           },
           "tronTransaction": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronTransaction"
+                "$ref": "#/components/schemas/apiV2TronTransaction"
               }
             ],
-            "description": "A Tron transaction."
+            "description": "A Tron transaction.",
+            "x-protoOneof": "details"
           },
           "tronTriggerSmartContract": {
             "allOf": [
@@ -3696,7 +3932,8 @@
                 "$ref": "#/components/schemas/v2TronTriggerSmartContract"
               }
             ],
-            "description": "Deprecated: Use `tron_transaction` with `trigger_smart_contract` instead."
+            "description": "Deprecated: Use `tron_transaction` with `trigger_smart_contract` instead.",
+            "x-protoOneof": "details"
           }
         },
         "title": "Transaction type",
@@ -3713,7 +3950,12 @@
             "description": "The estimated total fee for the transaction, converted to fiat currency."
           },
           "evmFee": {
-            "$ref": "#/components/schemas/v2EVMFeeEstimation"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2EVMFeeEstimation"
+              }
+            ],
+            "x-protoOneof": "fee_details"
           },
           "gasless": {
             "description": "True when this transfer is applied automatically as a gasless transfer, in which case\ntotal_fee is \"0\". Pairs with the per-asset AssetTokenInfo.sui_token_details.gasless indicator.",
@@ -3724,7 +3966,12 @@
             "type": "string"
           },
           "tronFee": {
-            "$ref": "#/components/schemas/v2TronFeeEstimation"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TronFeeEstimation"
+              }
+            ],
+            "x-protoOneof": "fee_details"
           }
         },
         "type": "object"
@@ -3787,7 +4034,7 @@
           "depositAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The deposit address of the gas station.",
@@ -3821,7 +4068,7 @@
           "error": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/googlerpcStatus"
+                "$ref": "#/components/schemas/googleRpcStatus"
               }
             ],
             "description": "The error of the gas station order.\nThis is only set if the order has failed.",
@@ -3883,15 +4130,15 @@
         },
         "type": "object"
       },
-      "v2GetEVMSubmissionDetailsResponse": {
+      "v2GetEVMSubmissionResponse": {
         "properties": {
-          "evmSubmissionDetails": {
+          "evmSubmission": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/v2EVMSubmissionDetails"
+                "$ref": "#/components/schemas/v2EVMSubmission"
               }
             ],
-            "description": "The evm submission details."
+            "description": "The EVM submission."
           }
         },
         "type": "object"
@@ -4057,7 +4304,8 @@
                 "$ref": "#/components/schemas/v2BatchAssetTransfer"
               }
             ],
-            "description": "A batch transfer."
+            "description": "A batch transfer.",
+            "x-protoOneof": "details"
           },
           "assetTransfer": {
             "allOf": [
@@ -4065,15 +4313,17 @@
                 "$ref": "#/components/schemas/v2AssetTransfer"
               }
             ],
-            "description": "An abstract transfer."
+            "description": "An abstract transfer.",
+            "x-protoOneof": "details"
           },
           "btcPsbt": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2BTCPSBT"
+                "$ref": "#/components/schemas/apiV2BTCPSBT"
               }
             ],
-            "description": "An externally-created PSBT to sign."
+            "description": "An externally-created PSBT to sign.",
+            "x-protoOneof": "details"
           },
           "btcTransfer": {
             "allOf": [
@@ -4081,15 +4331,17 @@
                 "$ref": "#/components/schemas/v2BTCTransfer"
               }
             ],
-            "description": "A transfer for Bitcoin and similar UTXO-based blockchains, with explicit input control."
+            "description": "A transfer for Bitcoin and similar UTXO-based blockchains, with explicit input control.",
+            "x-protoOneof": "details"
           },
           "evmAccountDelegation": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2EVMAccountDelegation"
+                "$ref": "#/components/schemas/apiV2EVMAccountDelegation"
               }
             ],
-            "description": "An EVM authorization message."
+            "description": "An EVM authorization message.",
+            "x-protoOneof": "details"
           },
           "evmPersonalSign": {
             "allOf": [
@@ -4097,7 +4349,8 @@
                 "$ref": "#/components/schemas/v2EVMPersonalSign"
               }
             ],
-            "description": "An EVM personal sign message."
+            "description": "An EVM personal sign message.",
+            "x-protoOneof": "details"
           },
           "evmSignTypedDataV4": {
             "allOf": [
@@ -4105,15 +4358,26 @@
                 "$ref": "#/components/schemas/v2EVMSignTypedDataV4"
               }
             ],
-            "description": "An EVM sign typed data V4 message."
+            "description": "An EVM sign typed data V4 message.",
+            "x-protoOneof": "details"
+          },
+          "evmSubmissionRetry": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2EVMSubmissionRetry"
+              }
+            ],
+            "description": "A new submitting transaction for an existing EVM submission.",
+            "x-protoOneof": "details"
           },
           "evmTransaction": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2EVMTransaction"
+                "$ref": "#/components/schemas/apiV2EVMTransaction"
               }
             ],
-            "description": "An EVM transaction."
+            "description": "An EVM transaction.",
+            "x-protoOneof": "details"
           },
           "evmUtilaDelegatedCalls": {
             "allOf": [
@@ -4121,7 +4385,8 @@
                 "$ref": "#/components/schemas/v2EVMUtilaDelegatedCalls"
               }
             ],
-            "description": "An EVM Utila delegated calls transaction."
+            "description": "An EVM Utila delegated calls transaction.",
+            "x-protoOneof": "details"
           },
           "evmZamaConfidentialActivation": {
             "allOf": [
@@ -4129,15 +4394,17 @@
                 "$ref": "#/components/schemas/v2EVMZamaConfidentialActivation"
               }
             ],
-            "description": "An activation of a wallet for Zama confidential (ERC-7984) tokens."
+            "description": "An activation of a wallet for Zama confidential (ERC-7984) tokens.",
+            "x-protoOneof": "details"
           },
           "exchangeWithdrawal": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2ExchangeWithdrawal"
+                "$ref": "#/components/schemas/apiV2ExchangeWithdrawal"
               }
             ],
-            "description": "An exchange withdrawal."
+            "description": "An exchange withdrawal.",
+            "x-protoOneof": "details"
           },
           "solanaSerializedTransaction": {
             "allOf": [
@@ -4145,15 +4412,17 @@
                 "$ref": "#/components/schemas/v2SolanaSerializedTransaction"
               }
             ],
-            "description": "A serialized Solana transaction."
+            "description": "A serialized Solana transaction.",
+            "x-protoOneof": "details"
           },
           "solanaSignMessage": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2SolanaSignMessage"
+                "$ref": "#/components/schemas/apiV2SolanaSignMessage"
               }
             ],
-            "description": "A Solana signMessage request."
+            "description": "A Solana signMessage request.",
+            "x-protoOneof": "details"
           },
           "stellarRawTransaction": {
             "allOf": [
@@ -4161,15 +4430,17 @@
                 "$ref": "#/components/schemas/v2StellarRawTransaction"
               }
             ],
-            "description": "A Stellar raw transaction."
+            "description": "A Stellar raw transaction.",
+            "x-protoOneof": "details"
           },
           "stellarTransaction": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2StellarTransaction"
+                "$ref": "#/components/schemas/apiV2StellarTransaction"
               }
             ],
-            "description": "A Stellar transaction."
+            "description": "A Stellar transaction.",
+            "x-protoOneof": "details"
           },
           "suiRawTransaction": {
             "allOf": [
@@ -4177,23 +4448,26 @@
                 "$ref": "#/components/schemas/v2SuiRawTransaction"
               }
             ],
-            "description": "An Sui raw transaction."
+            "description": "An Sui raw transaction.",
+            "x-protoOneof": "details"
           },
           "tronPersonalSign": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronPersonalSign"
+                "$ref": "#/components/schemas/apiV2TronPersonalSign"
               }
             ],
-            "description": "A Tron personal sign message."
+            "description": "A Tron personal sign message.",
+            "x-protoOneof": "details"
           },
           "tronTransaction": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2TronTransaction"
+                "$ref": "#/components/schemas/apiV2TronTransaction"
               }
             ],
-            "description": "A Tron transaction."
+            "description": "A Tron transaction.",
+            "x-protoOneof": "details"
           },
           "tronTriggerSmartContract": {
             "allOf": [
@@ -4201,7 +4475,8 @@
                 "$ref": "#/components/schemas/v2TronTriggerSmartContract"
               }
             ],
-            "description": "Deprecated: Use `tron_transaction` with `trigger_smart_contract` instead."
+            "description": "Deprecated: Use `tron_transaction` with `trigger_smart_contract` instead.",
+            "x-protoOneof": "details"
           },
           "xrplRawTransaction": {
             "allOf": [
@@ -4209,7 +4484,8 @@
                 "$ref": "#/components/schemas/v2XRPLRawTransaction"
               }
             ],
-            "description": "An XRPL raw transaction."
+            "description": "An XRPL raw transaction.",
+            "x-protoOneof": "details"
           }
         },
         "type": "object"
@@ -4502,6 +4778,28 @@
         },
         "type": "object"
       },
+      "v2ListWalletLabelsResponse": {
+        "properties": {
+          "nextPageToken": {
+            "description": "A token, which can be sent as `pageToken` to retrieve the next page.\nIf this field is omitted, there are no subsequent pages.",
+            "type": "string"
+          },
+          "totalSize": {
+            "description": "Total number of items in the response, regardless of pagination.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "walletLabels": {
+            "description": "The wallet labels returned.",
+            "items": {
+              "$ref": "#/components/schemas/v2WalletLabel"
+            },
+            "readOnly": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "v2ListWalletsResponse": {
         "properties": {
           "nextPageToken": {
@@ -4554,7 +4852,12 @@
             "type": "string"
           },
           "status": {
-            "$ref": "#/components/schemas/v2NetworkStatusEnum"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2NetworkStatusEnum"
+              }
+            ],
+            "description": "The support status of the network.\n\n`DISABLED` networks, and `DEPRECATED` networks that are not custom, reject new transactions and addresses."
           },
           "testnet": {
             "description": "Whether this network is a testnet.",
@@ -4710,7 +5013,7 @@
           "utxos": {
             "description": "The UTXOs returned.",
             "items": {
-              "$ref": "#/components/schemas/apiv2UTXO"
+              "$ref": "#/components/schemas/apiV2UTXO"
             },
             "type": "array"
           }
@@ -4725,7 +5028,8 @@
                 "$ref": "#/components/schemas/v2AddressBookEntry"
               }
             ],
-            "description": "The addressbook entry resource."
+            "description": "The addressbook entry resource.",
+            "x-protoOneof": "resource"
           },
           "asset": {
             "allOf": [
@@ -4733,7 +5037,8 @@
                 "$ref": "#/components/schemas/v2Asset"
               }
             ],
-            "description": "The asset resource."
+            "description": "The asset resource.",
+            "x-protoOneof": "resource"
           },
           "linkAddress": {
             "allOf": [
@@ -4741,7 +5046,8 @@
                 "$ref": "#/components/schemas/v2LinkAddress"
               }
             ],
-            "description": "The link address resource."
+            "description": "The link address resource.",
+            "x-protoOneof": "resource"
           },
           "transaction": {
             "allOf": [
@@ -4749,7 +5055,8 @@
                 "$ref": "#/components/schemas/v2Transaction"
               }
             ],
-            "description": "the transaction entry resource."
+            "description": "the transaction entry resource.",
+            "x-protoOneof": "resource"
           },
           "user": {
             "allOf": [
@@ -4757,7 +5064,8 @@
                 "$ref": "#/components/schemas/v2User"
               }
             ],
-            "description": "The user resource."
+            "description": "The user resource.",
+            "x-protoOneof": "resource"
           },
           "wallet": {
             "allOf": [
@@ -4765,7 +5073,8 @@
                 "$ref": "#/components/schemas/v2Wallet"
               }
             ],
-            "description": "The wallet resource."
+            "description": "The wallet resource.",
+            "x-protoOneof": "resource"
           },
           "walletAddress": {
             "allOf": [
@@ -4773,7 +5082,8 @@
                 "$ref": "#/components/schemas/v2WalletAddress"
               }
             ],
-            "description": "The wallet address resource."
+            "description": "The wallet address resource.",
+            "x-protoOneof": "resource"
           },
           "walletconnectSession": {
             "allOf": [
@@ -4781,7 +5091,8 @@
                 "$ref": "#/components/schemas/v2WalletconnectSession"
               }
             ],
-            "description": "The wallet connect session resource."
+            "description": "The wallet connect session resource.",
+            "x-protoOneof": "resource"
           }
         },
         "type": "object"
@@ -4903,18 +5214,30 @@
         },
         "type": "object"
       },
+      "v2SetWalletLabelsResponse": {
+        "properties": {
+          "wallet": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2Wallet"
+              }
+            ],
+            "description": "The updated wallet.",
+            "readOnly": true
+          }
+        },
+        "type": "object"
+      },
       "v2SignedData": {
         "properties": {
           "data": {
             "description": "The encoded data.",
             "format": "byte",
-            "readOnly": true,
             "type": "string"
           },
           "signature": {
             "description": "The signature on the encoded data.",
             "format": "byte",
-            "readOnly": true,
             "type": "string"
           },
           "type": {
@@ -4923,14 +5246,19 @@
                 "$ref": "#/components/schemas/v2SignedDataTypeEnum"
               }
             ],
-            "description": "The type of the encoded data.",
-            "readOnly": true
+            "description": "The type of the encoded data."
           }
         },
+        "required": [
+          "type",
+          "data",
+          "signature"
+        ],
         "title": "SignedData represents data that has been cryptographically signed",
         "type": "object"
       },
       "v2SignedDataTypeEnum": {
+        "description": "- COINCOVER_V1: Coincover signature over the public key\n - STATION70_V1: Station70 signature format\n - COINCOVER_V2: Coincover signature over a vault-bound payload",
         "enum": [
           "JSON_V1",
           "LEGACY",
@@ -4939,7 +5267,6 @@
           "STATION70_V1",
           "COINCOVER_V2"
         ],
-        "title": "- COINCOVER_V1: Coincover signature over the public key\n - STATION70_V1: Station70 signature format\n - COINCOVER_V2: Coincover signature over a vault-bound payload",
         "type": "string"
       },
       "v2SimulateTransactionResponse": {
@@ -5228,12 +5555,13 @@
                 "$ref": "#/components/schemas/v2TransactionDirectionEnum"
               }
             ],
+            "description": "`OUTGOING` for a transaction initiated from the vault, `INCOMING` for an on-chain transaction the vault did not initiate.",
             "readOnly": true
           },
           "error": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/googlerpcStatus"
+                "$ref": "#/components/schemas/googleRpcStatus"
               }
             ],
             "description": "The latest error for this transaction, if any.\n\nWhich error is surfaced depends on the transaction's current state.",
@@ -5329,6 +5657,7 @@
             "description": "For Solana transaction: Low level transaction details."
           },
           "spam": {
+            "description": "Whether the transaction is flagged as spam, such as an incoming mainnet transaction worth less than 0.30 USD in total.\n\nSet only when true.",
             "type": "boolean"
           },
           "state": {
@@ -5337,6 +5666,7 @@
                 "$ref": "#/components/schemas/v2TransactionStateEnum"
               }
             ],
+            "description": "The current state of the transaction.",
             "readOnly": true
           },
           "stellarTransaction": {
@@ -5354,6 +5684,7 @@
                 "$ref": "#/components/schemas/v2TransactionSubTypeEnum"
               }
             ],
+            "description": "The kind of operation, such as `NATIVE_TRANSFER`, `TOKEN_TRANSFER` or `CONTRACT_CALL`.",
             "readOnly": true
           },
           "substrateTransaction": {
@@ -5443,6 +5774,7 @@
                 "$ref": "#/components/schemas/v2TransactionTypeEnum"
               }
             ],
+            "description": "`TRANSACTION` for a blockchain transaction or a connection transfer (sub type `CONNECTION_TRANSFER`), `MESSAGE` for an off-chain signature such as a personal sign.",
             "readOnly": true
           },
           "xrplTransaction": {
@@ -5515,7 +5847,7 @@
           "contractAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the contract the account is delegating to."
@@ -5542,7 +5874,7 @@
           "signerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the signer."
@@ -5581,7 +5913,7 @@
           "fromAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transfer. A `0x`-prefixed hex string address."
@@ -5605,7 +5937,7 @@
           "toAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The destination of the transfer. A `0x`-prefixed hex string address."
@@ -5626,7 +5958,7 @@
           "contractAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the contract the account is delegating to."
@@ -5644,7 +5976,7 @@
           "signer": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The signer address."
@@ -5716,8 +6048,8 @@
             "format": "date-time",
             "type": "string"
           },
-          "evmSubmissionDetails": {
-            "description": "The EVM submission that this transaction is part of.\n\nA submission groups the transactions that are broadcast together as a single\ngas-abstracted (sponsored) EVM submission — for example the EIP-7702\nauthorization and the user-operation transactions signed by the user. It is\nonly set for transactions that belong to such a submission.\n\nCall `Transactions.GetEVMSubmissionDetails` with this resource name to fetch\nthe full submission details.\n\nFormat: `vaults/{vault_id}/evmSubmissionDetails/{submission_id}`",
+          "evmSubmission": {
+            "description": "The EVM submission that this transaction is part of.\n\nA submission groups the transactions that are broadcast together as a single\ngas-abstracted (sponsored) EVM submission — for example the EIP-7702\nauthorization and the user-operation transactions signed by the user. It is\nonly set for transactions that belong to such a submission.\n\nCall `Transactions.GetEVMSubmission` with this resource name to fetch the\nsubmission.\n\nFormat: `vaults/{vault_id}/evmSubmissions/{evm_submission_id}`",
             "readOnly": true,
             "type": "string"
           },
@@ -5760,7 +6092,7 @@
                 "$ref": "#/components/schemas/v2RequestSignature"
               }
             ],
-            "description": "Set when this initiation was signed. Unset for an unsigned transaction.",
+            "description": "Set when this initiation was signed. Unset for an unsigned transaction, and in a response that\nleaves request signatures out.",
             "readOnly": true
           },
           "name": {
@@ -5836,7 +6168,7 @@
           "error": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/googlerpcStatus"
+                "$ref": "#/components/schemas/googleRpcStatus"
               }
             ],
             "description": "If the simulation failed, the error will be listed here."
@@ -5869,7 +6201,7 @@
           "signer": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the signer."
@@ -5899,7 +6231,7 @@
           "utilaSigners": {
             "description": "The utila addresses used to sign the transaction.\n\nMust be the same length as request.signing_sessions.",
             "items": {
-              "$ref": "#/components/schemas/apiv2Address"
+              "$ref": "#/components/schemas/apiV2Address"
             },
             "type": "array"
           }
@@ -5907,7 +6239,7 @@
         "type": "object"
       },
       "v2TransactionStateEnum": {
-        "description": "The state of the transaction.\n\n - AWAITING_APPROVAL: Transaction requires approving votes.\n - AWAITING_AML_POLICY_CHECK: The transaction is waiting for the AML policy check to be completed.\nRelevant only for outgoing transactions.\n - DECLINED_BY_AML_POLICY: Transaction was declined by the AML policy Relevant only for outgoing transactions.\n - AWAITING_POLICY_CHECK: Transaction is waiting for the policy check to be completed.\n - AWAITING_SIGNATURE: Transaction is approved and ready to be signed.\n - SIGNED: Transaction is signed but not yet published.\n - AWAITING_PUBLISH: Transaction has been sent to the publishing queue.\n - PUBLISHED: Transaction has been published to the blockchain's mem-pool.\n - MINED: Transaction has been included in a block successfully.\n - MINED_FAILED: Transaction has entered a block but in a failed state (e.g. a failed smart contract call).\n - FAILED: Transaction has entered a block but in a failed state and was confirmed as such by multiple blocks\n - DECLINED: Transaction was declined by a policy check.\n - REPLACED: Transaction was replaced by a new transaction (same nonce or RBF).\n - CANCELED: Transaction was canceled by its initiator or by an admin.\n - DROPPED: Transaction was dropped by the network without being included in a block.\n - CONFIRMED: Transaction has been confirmed by multiple blocks in the blockchain.\n - EXPIRED: Transaction was expired after a certain amount of time.\n - AWAITING_BUNDLE_APPROVAL: Approved bundle member waiting for sibling approvals; cannot be signed.",
+        "description": "The state of the transaction.\n\nFinal states: `CONFIRMED`, `FAILED`, `DECLINED`, `DECLINED_BY_AML_POLICY`, `CANCELED`, `DROPPED` and `EXPIRED`.\nA `DROPPED` transaction can still move to `MINED` or `MINED_FAILED` if it is later found in a block.\n\n - AWAITING_APPROVAL: Transaction requires approving votes.\n - AWAITING_AML_POLICY_CHECK: The transaction is waiting for the AML policy check to be completed.\nRelevant only for outgoing transactions.\n - DECLINED_BY_AML_POLICY: Transaction was declined by the AML policy Relevant only for outgoing transactions.\n - AWAITING_POLICY_CHECK: Transaction is waiting for the policy check to be completed.\n - AWAITING_SIGNATURE: Transaction is approved and ready to be signed.\n - SIGNED: Transaction is signed but not yet published.\n - AWAITING_PUBLISH: Transaction has been sent to the publishing queue.\n - PUBLISHED: Transaction has been published to the blockchain's mem-pool.\n - MINED: Transaction has been included in a block successfully and is waiting for confirmations.\n - MINED_FAILED: Transaction has entered a block but in a failed state (e.g. a failed smart contract call) and is waiting for confirmations.\n - FAILED: Transaction has entered a block but in a failed state and was confirmed as such by multiple blocks\n - DECLINED: Transaction was declined by a policy check.\n - CANCELED: Transaction was canceled by its initiator or by an admin.\n - DROPPED: Transaction was dropped by the network without being included in a block.\n - CONFIRMED: Transaction has been confirmed by multiple blocks in the blockchain.\n - EXPIRED: Transaction was expired after a certain amount of time.\n - AWAITING_BUNDLE_APPROVAL: Approved bundle member waiting for sibling approvals; cannot be signed.",
         "enum": [
           "AWAITING_APPROVAL",
           "AWAITING_AML_POLICY_CHECK",
@@ -5921,7 +6253,6 @@
           "MINED_FAILED",
           "FAILED",
           "DECLINED",
-          "REPLACED",
           "CANCELED",
           "DROPPED",
           "CONFIRMED",
@@ -5968,7 +6299,7 @@
           "sourceAccountAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source account of the transaction.",
@@ -6039,7 +6370,7 @@
           "signer": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of the signer."
@@ -6122,10 +6453,20 @@
       "v2TransactionTronTransaction": {
         "properties": {
           "cancelAllUnfreezeV2": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionCancelAllUnfreezeV2"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionCancelAllUnfreezeV2"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "delegateResource": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionDelegateResource"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionDelegateResource"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "expireTime": {
             "description": "When the signed transaction expires on the TRON network (raw_data.expiration).\nEmpty until the transaction is prepared for signature, or until raw data\nalready includes expiration (user-supplied raw txs).",
@@ -6142,7 +6483,12 @@
             "description": "The fee details of the transaction."
           },
           "freezeBalanceV2": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionFreezeBalanceV2"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionFreezeBalanceV2"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "refBlockBytes": {
             "description": "The reference block bytes of the transaction (raw_data.ref_block_bytes).\nBytes 6-8 of the reference block number (2 bytes).\nEmpty until the transaction is prepared for signature, or until raw data\nalready includes it (user-supplied raw txs).\n\nExample (base64 in JSON): `j1g=`.",
@@ -6169,25 +6515,60 @@
             "type": "string"
           },
           "transferContract": {
-            "$ref": "#/components/schemas/TronTransactionTransferContract"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TronTransactionTransferContract"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "triggerSmartContract": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionTriggerSmartContract"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionTriggerSmartContract"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "undelegateResource": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionUnDelegateResource"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionUnDelegateResource"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "unfreezeBalanceV2": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionUnfreezeBalanceV2"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionUnfreezeBalanceV2"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "voteWitness": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionVoteWitness"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionVoteWitness"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "withdrawBalance": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionWithdrawBalance"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionWithdrawBalance"
+              }
+            ],
+            "x-protoOneof": "details"
           },
           "withdrawExpireUnfreeze": {
-            "$ref": "#/components/schemas/v2TransactionTronTransactionWithdrawExpireUnfreeze"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2TransactionTronTransactionWithdrawExpireUnfreeze"
+              }
+            ],
+            "x-protoOneof": "details"
           }
         },
         "type": "object"
@@ -6197,7 +6578,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6228,7 +6609,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6236,7 +6617,7 @@
           "receiverAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address to delegate the resource to.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6267,7 +6648,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6293,7 +6674,7 @@
           "contractAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The smart contract address.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6305,7 +6686,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6335,7 +6716,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6343,7 +6724,7 @@
           "receiverAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address to undelegate the resource from.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6374,7 +6755,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6395,7 +6776,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "Voter address.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6418,7 +6799,7 @@
           "voteAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The address of Super Representatives to vote for.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6436,7 +6817,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6449,7 +6830,7 @@
           "ownerAddress": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2Address"
+                "$ref": "#/components/schemas/apiV2Address"
               }
             ],
             "description": "The source of the transaction.\n\nA base58 string address (example: `TZ4UXDV5ZhNW7fb2AMSbgfAEZ7hWsnYS2g`)"
@@ -6666,6 +7047,20 @@
         ],
         "type": "string"
       },
+      "v2UpdateWalletLabelResponse": {
+        "properties": {
+          "vaultAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v2VaultAction"
+              }
+            ],
+            "description": "Vault action that updates the label after quorum approval.",
+            "readOnly": true
+          }
+        },
+        "type": "object"
+      },
       "v2User": {
         "properties": {
           "email": {
@@ -6696,7 +7091,7 @@
           "vaultContext": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/apiv2VaultContext"
+                "$ref": "#/components/schemas/apiV2VaultContext"
               }
             ],
             "title": "The user's vault context (if applicable)"
@@ -6722,7 +7117,7 @@
             "type": "string"
           },
           "displayName": {
-            "description": "A human-readable name.\n\nMust match the regular expression `[a-zA-Z0-9\\.,:\\-'# _$]+$` and be shorter than 100 characters",
+            "description": "A human-readable name.\n\nAt most 250 bytes, and not empty or only spaces.\nUnicode letters, digits `0-9`, spaces, and `: . , ' - ( ) & _ $ @ # \\ / + |`.",
             "example": "Fund VI",
             "type": "string"
           },
@@ -6859,7 +7254,7 @@
             "type": "string"
           },
           "displayName": {
-            "description": "A human-readable name.\n\nMust match the regular expression `[a-zA-Z0-9\\.,:\\-'# _$]+$` and be shorter than 100 characters",
+            "description": "A human-readable name.\n\nAt most 250 bytes, and not empty or only spaces.\nUnicode letters, digits `0-9`, spaces, and `: . , ' - ( ) & _ $ @ # \\ / + |`.",
             "example": "DeFi wallet",
             "type": "string"
           },
@@ -6887,6 +7282,13 @@
             "description": "Whether `converted_value` omits confidential balances that could not be read.\nIncluded only when `FULL` view is requested.\n\nWhen true, `converted_value` is a lower bound: the unreadable amounts count\nas zero.",
             "readOnly": true,
             "type": "boolean"
+          },
+          "labels": {
+            "description": "Labels assigned to this wallet.\n\nFormat: `vaults/{vault_id}/walletLabels/{wallet_label_id}`. Labels are\nreturned in the BASIC and FULL views. Each label belongs to the same vault\nas the wallet. Duplicate label assignments are not returned.\n\nSet this field when creating the wallet. Change the assignment later with\n`SetWalletLabels`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "name": {
             "description": "The resource name of the wallet.\n\nFormat: `vaults/{vault_id}/wallets/{wallet_id}`",
@@ -6973,7 +7375,7 @@
             "description": "Parameters only used during wallet address creation. Not included in\nresponses."
           },
           "displayName": {
-            "description": "A human-readable name.\nRelevant only for deposit addresses.\n\nMust match the regular expression `[a-zA-Z0-9\\.,:\\-'# _$]+$` and be shorter than 100 characters",
+            "description": "A human-readable name.\nRelevant only for deposit addresses.\n\nAt most 250 bytes, and not empty or only spaces.\nUnicode letters, digits `0-9`, spaces, and `: . , ' - ( ) & _ $ @ # \\ / + |`.",
             "example": "Hal's Address 3",
             "type": "string"
           },
@@ -7048,6 +7450,7 @@
             "type": "string"
           },
           "frozenValue": {
+            "description": "The amount of the asset frozen by an AML policy, in decimal form.",
             "example": "0.3",
             "type": "string"
           },
@@ -7179,6 +7582,7 @@
             "type": "string"
           },
           "frozenValue": {
+            "description": "The amount of the asset frozen by an AML policy, in decimal form.",
             "example": "0.3",
             "type": "string"
           },
@@ -7249,6 +7653,38 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "v2WalletLabel": {
+        "description": "A vault-scoped label that can be assigned to wallets for organization and filtering.",
+        "properties": {
+          "color": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WalletLabelColorEnum"
+              }
+            ],
+            "description": "Display color for this label.\nRequired when creating a label, and cannot be changed to `ENUM_UNSPECIFIED`.\n`ENUM_UNSPECIFIED` means the label has no color."
+          },
+          "createTime": {
+            "description": "The time when the wallet label was created.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "displayName": {
+            "description": "A human-readable label name.\n\nNames are trimmed, must be 1 to 40 characters, and must be unique within the\nvault using case-insensitive comparison.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The resource name of the wallet label.\n\nFormat: `vaults/{vault_id}/walletLabels/{wallet_label_id}`",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName"
+        ],
         "type": "object"
       },
       "v2WalletStellarDetails": {
@@ -7369,14 +7805,15 @@
   },
   "openapi": "3.0.0",
   "paths": {
-    "/v2/assets/{asset_id}": {
+    "/v2/assets/{assetId}": {
       "get": {
         "description": "Retrieves an asset by resource name.",
         "operationId": "Assets_GetAsset",
         "parameters": [
           {
+            "description": "The ID of the asset.",
             "in": "path",
-            "name": "asset_id",
+            "name": "assetId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7481,14 +7918,15 @@
         ]
       }
     },
-    "/v2/networks/{network_id}": {
+    "/v2/networks/{networkId}": {
       "get": {
         "description": "Retrieves a Network by resource name.",
         "operationId": "Blockchains_GetNetwork",
         "parameters": [
           {
+            "description": "The ID of the network.",
             "in": "path",
-            "name": "network_id",
+            "name": "networkId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7513,14 +7951,15 @@
         ]
       }
     },
-    "/v2/networks/{network_id}/batchContracts/latest": {
+    "/v2/networks/{networkId}/batchContracts/latest": {
       "get": {
         "description": "Retrieves the latest BatchContract. Batch transfer of ERC20 tokens require a token approval for that contract.",
         "operationId": "Blockchains_GetLatestBatchContract",
         "parameters": [
           {
+            "description": "The ID of the network.",
             "in": "path",
-            "name": "network_id",
+            "name": "networkId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7545,14 +7984,16 @@
         ]
       }
     },
-    "/v2/networks/{network_id}/erc7984ConfidentialTokens": {
+    "/v2/networks/{networkId}/erc7984ConfidentialTokens": {
       "get": {
         "description": "List the confidential tokens supported on a network, each with the public\ntoken it wraps.",
         "operationId": "ERC7984ConfidentialTokens_ListERC7984ConfidentialTokens",
         "parameters": [
           {
+            "description": "The ID of the network.",
+            "example": "ethereum-mainnet",
             "in": "path",
-            "name": "network_id",
+            "name": "networkId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7648,14 +8089,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}": {
+    "/v2/vaults/{vaultId}": {
       "get": {
         "description": "Retrieve a vault by resource name.",
         "operationId": "Vaults_GetVault",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7680,14 +8122,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/addressBookEntries": {
+    "/v2/vaults/{vaultId}/addressBookEntries": {
       "get": {
         "description": "Retrieve a list of all address book entries in a vault.",
         "operationId": "AddressBook_ListAddressBookEntries",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7695,6 +8139,7 @@
           },
           {
             "description": "The maximum number of address book entries to return.\nThe service may return fewer than this value.\nIf unspecified, at most 50 address book entries will be returned.\nThe maximum value is 1000; values above 1000 will be coerced to 1000.",
+            "example": 50,
             "in": "query",
             "name": "pageSize",
             "required": false,
@@ -7705,6 +8150,7 @@
           },
           {
             "description": "A page token, received from a previous `ListAddressBookEntries` call.\nProvide this to retrieve the subsequent page.\n\nWhen paginating, all other parameters provided to `ListAddressBookEntries` must\nmatch the call that provided the page token.",
+            "example": "next_page_token",
             "in": "query",
             "name": "pageToken",
             "required": false,
@@ -7713,7 +8159,8 @@
             }
           },
           {
-            "description": "A filter expression that filters address book entries listed in the response.\n\nSupported fields and functions:\n| Name | Description | Example |\n|------|-------------|---------|\n| `network` | Filter by one or more networks (`string...`). | `network(\"networks/ethereum-mainnet\")` |\n| `network_family` | Filter by one or more network families (`enum...`). | `network_family(EVM)` |\n| `address` | Filter by one or more addresses, case-insensitive (`string...`). | `address(\"0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6\")` |\n| `display_name` | Filter by one or more display names, exact match and case-sensitive, supports a maximum of 100 display names. (`string...`). | `display_name(\"Cold Storage\", \"My Wallet\")` |\n| `create_time` | Filter by creation time (`string` comparison). | `create_time > \"2023-08-29T18:04:00Z\"` |",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported fields and functions:\n| Name | Description | Example |\n|------|-------------|---------|\n| `network` | Filter by one or more networks (`string...`). | `network(\"networks/ethereum-mainnet\")` |\n| `network_family` | Filter by one or more network families (`enum...`). | `network_family(EVM)` |\n| `address` | Filter by one or more addresses, exact match and case-sensitive (`string...`). | `address(\"0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6\")` |\n| `display_name` | Filter by one or more display names, exact match and case-sensitive, supports a maximum of 100 display names. (`string...`). | `display_name(\"Cold Storage\", \"My Wallet\")` |\n| `create_time` | Filter by creation time (`string` comparison). | `create_time > \"2023-08-29T18:04:00Z\"` |",
+            "example": "network(\"networks/ethereum-mainnet\")",
             "in": "query",
             "name": "filter",
             "required": false,
@@ -7723,6 +8170,7 @@
           },
           {
             "description": "A comma-separated list of fields by which to order the results.\nValid fields are:\n  * `create_time`\n  * `display_name`\n  * `address`\n  * `network`\n\nThe default sorting order is ascending. To specify descending order for a field, a suffix ` desc` should be appended to the field name. For example: `create_time desc`.\n\nRedundant field names are collapsed. For example if one specifies `create_time desc, create_time`, the results will be sorted by `create_time desc` only.\n\nIf a field is not specified, the results will be sorted by the default sorting order.",
+            "example": "create_time desc",
             "in": "query",
             "name": "orderBy",
             "required": false,
@@ -7749,14 +8197,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/addressBookEntries:batchAdd": {
+    "/v2/vaults/{vaultId}/addressBookEntries:batchAdd": {
       "post": {
         "description": "Batch add existing address book entries to an address book entry group.\nInitiates a quorum action.",
         "operationId": "AddressBook_BatchAddAddressBookEntriesToGroup",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7791,14 +8241,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/addressBookEntries:batchCreate": {
+    "/v2/vaults/{vaultId}/addressBookEntries:batchCreate": {
       "post": {
         "description": "Batch creates address book entries.",
         "operationId": "AddressBook_BatchCreateAddressBookEntries",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7833,14 +8285,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/addressBookEntries:batchGet": {
+    "/v2/vaults/{vaultId}/addressBookEntries:batchGet": {
       "get": {
         "description": "Retrieve multiple address book entries by resource name.",
         "operationId": "AddressBook_BatchGetAddressBookEntries",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7848,6 +8302,10 @@
           },
           {
             "description": "The resource names of the address book entries to retrieve.\n\nFormat: `vaults/{vault_id}/addressBookEntries/{entry_id}`",
+            "example": [
+              "vaults/1b25635a5b3f/addressBookEntries/95257c5a522f",
+              "vaults/1b25635a5b3f/addressBookEntries/123456789abc"
+            ],
             "explode": true,
             "in": "query",
             "name": "names",
@@ -7878,14 +8336,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/addressBookEntries:unsignedBatchCreate": {
+    "/v2/vaults/{vaultId}/addressBookEntries:unsignedBatchCreate": {
       "post": {
         "description": "Batch creates address book entries without per-entry vault signatures (quorum approval only).",
         "operationId": "AddressBook_BatchCreateUnsignedAddressBookEntries",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7920,22 +8380,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/assets/{asset_id}": {
+    "/v2/vaults/{vaultId}/assets/{assetId}": {
       "get": {
         "description": "Retrieves a vault scoped asset (imported token or custom chain token) by resource name.",
         "operationId": "Assets_GetVaultAsset",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the asset.",
             "in": "path",
-            "name": "asset_id",
+            "name": "assetId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7960,22 +8422,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/evmSubmissionDetails/{evm_submission_detail_id}": {
+    "/v2/vaults/{vaultId}/evmSubmissions/{evmSubmissionId}": {
       "get": {
-        "description": "Get the details of an EVM submission — the set of transactions that are\nbroadcast together as a single gas-abstracted (sponsored) EVM submission.\n\nThe submission resource name is available on a transaction request via\n`TransactionRequest.evm_submission_details`.",
-        "operationId": "Transactions_GetEVMSubmissionDetails",
+        "description": "Retrieves an EVM submission — the set of transactions that are broadcast\ntogether as a single gas-abstracted (sponsored) EVM submission.\n\nThe submission resource name is available on a transaction request via\n`TransactionRequest.evm_submission`.",
+        "operationId": "Transactions_GetEVMSubmission",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the EVM submission.",
+            "example": "a1b2c3d4e5f6",
             "in": "path",
-            "name": "evm_submission_detail_id",
+            "name": "evmSubmissionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -7987,27 +8453,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/v2GetEVMSubmissionDetailsResponse"
+                  "$ref": "#/components/schemas/v2GetEVMSubmissionResponse"
                 }
               }
             },
             "description": "A successful response."
           }
         },
-        "summary": "GetEVMSubmissionDetails",
+        "summary": "GetEVMSubmission",
         "tags": [
           "Transactions"
         ]
       }
     },
-    "/v2/vaults/{vault_id}/gasStations": {
+    "/v2/vaults/{vaultId}/gasStations": {
       "get": {
         "description": "Retrieve a list of all gas stations in a vault.",
         "operationId": "GasStations_ListGasStations",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8032,30 +8499,36 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/gasStations/{gas_station_id}/orders/{order_id}": {
+    "/v2/vaults/{vaultId}/gasStations/{gasStationId}/orders/{orderId}": {
       "get": {
         "description": "Get a gas station order by resource name.",
         "operationId": "GasStations_GetGasStationOrder",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b2563",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the gas station.",
+            "example": "a4b3df",
             "in": "path",
-            "name": "gas_station_id",
+            "name": "gasStationId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the gas station order.",
+            "example": "123456",
             "in": "path",
-            "name": "order_id",
+            "name": "orderId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8080,22 +8553,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/gasStations/{gas_station_id}:refreshGasStationBalance": {
+    "/v2/vaults/{vaultId}/gasStations/{gasStationId}:refreshGasStationBalance": {
       "post": {
         "description": "Refresh a gas station's cached balance from its provider.",
         "operationId": "GasStations_RefreshGasStationBalance",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b2563",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the gas station.",
+            "example": "a4b3df",
             "in": "path",
-            "name": "gas_station_id",
+            "name": "gasStationId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8130,14 +8607,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/networks": {
+    "/v2/vaults/{vaultId}/networks": {
       "get": {
         "description": "Returns the list of vault networks available for use.",
         "operationId": "Blockchains_ListVaultNetworks",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8181,22 +8659,66 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactionRequests/{transaction_request_id}:vote": {
-      "post": {
-        "description": "Vote on a transaction request.",
-        "operationId": "Transactions_VoteOnTransactionRequest",
+    "/v2/vaults/{vaultId}/transactionRequests/{transactionRequestId}/amlReports/latest": {
+      "get": {
+        "description": "Returns the latest AML screening done before the transaction request was signed.\nRelevant where screening is configured for outgoing transactions.",
+        "operationId": "Transactions_GetLatestTransactionRequestAMLScreening",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction request.",
             "in": "path",
-            "name": "transaction_request_id",
+            "name": "transactionRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2GetTransactionAMLScreeningResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "GetLatestTransactionRequestAMLScreening",
+        "tags": [
+          "Transactions"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultId}/transactionRequests/{transactionRequestId}:vote": {
+      "post": {
+        "description": "Vote on a transaction request.",
+        "operationId": "Transactions_VoteOnTransactionRequest",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ID of the transaction request.",
+            "in": "path",
+            "name": "transactionRequestId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8231,21 +8753,22 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions": {
+    "/v2/vaults/{vaultId}/transactions": {
       "get": {
         "description": "Retrieve a list of all transactions in a vault.",
         "operationId": "Transactions_ListTransactions",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
-            "description": "A filter string to filter the results.\nMore details about filtering can be found in the [Filtering Documentation Page](https://docs.utila.io/reference/filtering).\n\nSupported fields and functions:\n| Name | Description | Example |\n|------|-------------|---------|\n| `create_time` | Filter by creation time (`string` comparison). | `create_time > \"2023-08-29T18:04:00Z\"` |\n| `state` | Filter by one or more states (`enum...`). | `state(AWAITING_APPROVAL,AWAITING_SIGNATURE)` |\n| `spam` | Filter by spam status (`bool`). | `spam(false)` |\n| `from_wallet` | Filter by one or more source wallets (`string...`). | `from_wallet(\"vaults/123456789012/wallets/5a8b8085ccd0\")` |\n| `to_wallet` | Filter by one or more destination wallets (`string...`). | `to_wallet(\"vaults/123456789012/wallets/5a8b8085ccd0\")` |\n| `pending_user_approval` | Filter by user for which the transaction is awaiting approval (`string`). | `pending_user_approval(\"users/name@example.com\")` |\n| `asset` | Filter by one or more assets (`string...`). Supports v2 asset aliases. | `asset(\"assets/erc20.ethereum-mainnet.0x6b175474e89094c44da98b954eedeac495271d0f\")` |\n| `sponsor` | Filter by one or more sponsors: gas station, wallet, wallet address, or raw address (`string...`). | `sponsor(\"vaults/123456789012/gasStations/a4b3df\")` |\n| `external_id` | Filter by client-provided external ID (`string`). | `external_id(\"order-123\")` |\n| `name` | Filter by one or more transaction resource names or IDs (`string...`). | `name(\"vaults/123456789012/transactions/abc123\")` |\n| `tx_hash` | Filter by one or more on-chain transaction hashes (`string...`). | `tx_hash(\"0xabc123\")` |\n| `sub_type` | Filter by one or more transaction subtypes (`enum...`). | `sub_type(SUBMITTING_TRANSACTION,NATIVE_TRANSFER)` |",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported fields and functions:\n| Name | Description | Example |\n|------|-------------|---------|\n| `create_time` | Filter by creation time (`string` comparison). | `create_time > \"2023-08-29T18:04:00Z\"` |\n| `state` | Filter by one or more states (`enum...`). | `state(AWAITING_APPROVAL,AWAITING_SIGNATURE)` |\n| `spam` | Filter by spam status (`bool`). | `spam(false)` |\n| `from_wallet` | Filter by one or more source wallets (`string...`). | `from_wallet(\"vaults/123456789012/wallets/5a8b8085ccd0\")` |\n| `to_wallet` | Filter by one or more destination wallets (`string...`). | `to_wallet(\"vaults/123456789012/wallets/5a8b8085ccd0\")` |\n| `from_address` | Filter by one or more source addresses (`string...`). Case-insensitive partial match that also matches the token or contract address. | `from_address(\"0x742d35Cc6634C0532925a3b844Bc454e4438f44e\")` |\n| `to_address` | Filter by one or more destination addresses (`string...`). Case-insensitive partial match that also matches the token or contract address. | `to_address(\"0x742d35Cc6634C0532925a3b844Bc454e4438f44e\")` |\n| `pending_user_approval` | Filter by user for which the transaction is awaiting approval (`string`). | `pending_user_approval(\"users/name@example.com\")` |\n| `asset` | Filter by one or more assets (`string...`). Supports v2 asset aliases. | `asset(\"assets/erc20.ethereum-mainnet.0x6b175474e89094c44da98b954eedeac495271d0f\")` |\n| `sponsor` | Filter by one or more sponsors: gas station, wallet, wallet address, or raw address (`string...`). | `sponsor(\"vaults/123456789012/gasStations/a4b3df\")` |\n| `external_id` | Filter by client-provided external ID (`string`). | `external_id(\"order-123\")` |\n| `name` | Filter by one or more transaction resource names or IDs (`string...`). | `name(\"vaults/123456789012/transactions/abc123\")` |\n| `tx_hash` | Filter by one or more on-chain transaction hashes (`string...`). | `tx_hash(\"0xabc123\")` |\n| `sub_type` | Filter by one or more transaction subtypes (`enum...`). | `sub_type(SUBMITTING_TRANSACTION,NATIVE_TRANSFER)` |",
             "in": "query",
             "name": "filter",
             "required": false,
@@ -8332,22 +8855,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}": {
       "get": {
         "description": "Retrieves a transaction by resource name.",
         "operationId": "Transactions_GetTransaction",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8394,22 +8919,66 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}/amlScreening": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}/amlReports/latest": {
       "get": {
-        "description": "If the transaction was screened for AML, this endpoint will return the results. Relevant where screening is configured.",
-        "operationId": "Transactions_GetTransactionAMLScreening",
+        "description": "Returns the latest AML screening of the transaction on-chain, for both incoming and outgoing transactions.\nRelevant where screening is configured.",
+        "operationId": "Transactions_GetLatestTransactionAMLScreening",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2GetTransactionAMLScreeningResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "GetLatestTransactionAMLScreening",
+        "tags": [
+          "Transactions"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultId}/transactions/{transactionId}/amlScreening": {
+      "get": {
+        "description": "Returns the AML screening done before an outgoing transaction was signed.\n\nDeprecated: superseded by GetLatestTransactionRequestAMLScreening, which returns the screening done before signing,\nand GetLatestTransactionAMLScreening, which returns the screening of the transaction on-chain.",
+        "operationId": "Transactions_GetTransactionAMLScreening",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ID of the transaction.",
+            "in": "path",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8434,21 +9003,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}/simulations/latest": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}/simulations/latest": {
       "get": {
+        "description": "Retrieves the most recent stored simulation of a transaction.\n\nSet `runSimulation` in InitiateTransaction to simulate a transaction when it is created.\nReturns `NOT_FOUND` when the transaction has no simulation.",
         "operationId": "Transactions_GetLatestTransactionSimulation",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8482,22 +9054,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}:cancel": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}:cancel": {
       "post": {
         "description": "Cancels a transaction. Used to cancel a transaction before it is signed.\n\nOnly the transaction's initiator or an admin can cancel a transaction.\n\nIf the transaction has already been signed, use\n[ReplaceTransaction](#tag/Transactions/operation/Transactions_ReplaceTransaction) instead.",
         "operationId": "Transactions_CancelTransaction",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8522,22 +9096,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}:publish": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}:publish": {
       "post": {
         "description": "Manually publishes a signed transaction to the blockchain. This endpoint synchronously\nbroadcasts the transaction to the network and returns the updated transaction details.\nThe transaction must be fully signed before publishing. An already published transaction\ncan be published again to rebroadcast it.",
         "operationId": "Transactions_PublishTransaction",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8572,22 +9148,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}:replace": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}:replace": {
       "post": {
         "description": "Creates a new transaction that replaces an existing signed transaction in the system which has not been mined yet.\n\nOnly works for blockchains that support replacement of signed transactions, e.g.\n- Ethereum - which has nonce management.\n- BTC - which has RBF (Replace-By-Fee) and CPFP (Child-Pays-For-Parent) mechanisms.\n\nSome blockchains do not support transaction replacement, e.g. TRON - which is based on\ntransaction expiration time - for these cases, the transaction will be either mined or\nexpired after the configured expiration time.\n\nIf the transaction has not been signed yet, and you wish to cancel it, use\n[CancelTransaction](#tag/Transactions/operation/Transactions_CancelTransaction)\ninstead.",
         "operationId": "Transactions_ReplaceTransaction",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8622,22 +9200,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions/{transaction_id}:setNote": {
+    "/v2/vaults/{vaultId}/transactions/{transactionId}:setNote": {
       "post": {
         "description": "Sets the note on a transaction. The note is visible to all vault members.\nSend an empty note to clear it. Notes are limited to 600 characters.\n\nThe response contains the transaction after the note is saved.",
         "operationId": "Transactions_SetTransactionNote",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the transaction.",
             "in": "path",
-            "name": "transaction_id",
+            "name": "transactionId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8672,14 +9252,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions:batchGet": {
+    "/v2/vaults/{vaultId}/transactions:batchGet": {
       "get": {
         "description": "Retrieves multiple transactions by resource name.",
         "operationId": "Transactions_BatchGetTransactions",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8739,14 +9320,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions:estimateFee": {
+    "/v2/vaults/{vaultId}/transactions:estimateFee": {
       "post": {
         "description": "Estimate the fee for a transaction.",
         "operationId": "Transactions_EstimateTransactionFee",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8781,14 +9364,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions:initiate": {
+    "/v2/vaults/{vaultId}/transactions:initiate": {
       "post": {
         "description": "Initiate a new transaction.",
         "operationId": "Transactions_InitiateTransaction",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8823,14 +9408,16 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/transactions:simulate": {
+    "/v2/vaults/{vaultId}/transactions:simulate": {
       "post": {
         "description": "Simulate a transaction without creating it, to preview its estimated\nexecution result such as balance changes or the reason it would fail.\n\nNothing is persisted: no transaction is created, no policy or approval is\nevaluated, and no nonce is consumed. A transaction the network would reject\nstill returns a successful response, with the reason reported in\n`transaction_simulation.error`.",
         "operationId": "Transactions_SimulateTransaction",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8865,14 +9452,227 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets": {
+    "/v2/vaults/{vaultId}/walletLabels": {
+      "get": {
+        "description": "Retrieve the wallet labels defined in a vault.",
+        "operationId": "WalletLabels_ListWalletLabels",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The maximum number of labels to return. The service may return fewer than\nthis value.\n\nIf unspecified, at most 50 will be returned. The maximum value is 1000;\nvalues above 1000 will be coerced to 1000.",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A page token, received from the previous list call as `nextPageToken`.\n\nWhen paginating, all other parameters must match the call that provided\nthe page token.",
+            "in": "query",
+            "name": "pageToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2ListWalletLabelsResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "ListWalletLabels",
+        "tags": [
+          "Wallet Labels"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultId}/walletLabels/{walletLabelId}": {
+      "delete": {
+        "description": "Start a vault action that deletes a wallet label after quorum approval.",
+        "operationId": "WalletLabels_DeleteWalletLabel",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ID of the wallet label.",
+            "in": "path",
+            "name": "walletLabelId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2DeleteWalletLabelResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "DeleteWalletLabel",
+        "tags": [
+          "Wallet Labels"
+        ]
+      },
+      "patch": {
+        "description": "Start a vault action that updates a wallet label after quorum approval.",
+        "operationId": "WalletLabels_UpdateWalletLabel",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ID of the wallet label.",
+            "in": "path",
+            "name": "walletLabelId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "color": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/WalletLabelColorEnum"
+                      }
+                    ],
+                    "description": "Display color for this label.\nRequired when creating a label, and cannot be changed to `ENUM_UNSPECIFIED`.\n`ENUM_UNSPECIFIED` means the label has no color."
+                  },
+                  "createTime": {
+                    "description": "The time when the wallet label was created.",
+                    "format": "date-time",
+                    "readOnly": true,
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "description": "A human-readable label name.\n\nNames are trimmed, must be 1 to 40 characters, and must be unique within the\nvault using case-insensitive comparison.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "displayName"
+                ],
+                "title": "The wallet label to update, with the relevant fields updated.",
+                "type": "object"
+              }
+            }
+          },
+          "description": "The wallet label to update, with the relevant fields updated.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2UpdateWalletLabelResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "UpdateWalletLabel",
+        "tags": [
+          "Wallet Labels"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultId}/walletLabels:batchCreate": {
+      "post": {
+        "description": "Start a vault action that creates one or more wallet labels after quorum approval.",
+        "operationId": "WalletLabels_BatchCreateWalletLabels",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalletLabelsBatchCreateWalletLabelsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2BatchCreateWalletLabelsResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "BatchCreateWalletLabels",
+        "tags": [
+          "Wallet Labels"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultId}/wallets": {
       "get": {
         "description": "Retrieve a list of all wallets in a vault.",
         "operationId": "Wallets_ListWallets",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -8893,6 +9693,7 @@
           },
           {
             "description": "Optional. When true, archived wallets are included together with non-archived wallets.\nWhen false or omitted, only non-archived wallets are returned.",
+            "example": true,
             "in": "query",
             "name": "showArchived",
             "required": false,
@@ -8901,7 +9702,7 @@
             }
           },
           {
-            "description": "Filter results using EBNF syntax.\n\nSupported fields:\n* `displayName` (with regex support)\n* `createTime`\n* `external`\n\nSupported functions:\n* `wallet_archived()` - matches archived wallets. Takes no arguments.\n  Use together with `show_archived` to get only archived wallets.\n\nExamples:\n- `displayName = \"My Wallet\"` (All wallets with the display name \"My Wallet\")\n- `regex(displayName, \"^My \")` (All wallets with names starting with \"My \")\n- `regex(displayName, \"(?i)^mY \")` (All wallets with names starting with \"My \", case insensitive)\n- `external`, `-external`, `NOT external`\n- `createTime > \"2023-08-29T18:04:00Z\"`\n- `createTime > \"2023-08-29T18:04:00Z\" AND displayName = \"My Wallet\"`\n- `wallet_archived()` (Archived wallets only; set `show_archived` so archived wallets are returned)",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported fields:\n* `displayName` (with regex support)\n* `createTime`\n* `external`\n\n`display_name` and `create_time` are also accepted.\n\nSupported functions:\n* `wallet_archived()` - matches archived wallets. Takes no arguments.\n  Use together with `show_archived` to get only archived wallets.\n* `has_label(id)` - matches wallets assigned that label. The argument may be the label id or its resource name.\n\nExamples:\n- `displayName = \"My Wallet\"` (All wallets with the display name \"My Wallet\")\n- `regex(displayName, \"^My \")` (All wallets with names starting with \"My \")\n- `regex(displayName, \"(?i)^mY \")` (All wallets with names starting with \"My \", case insensitive)\n- `external`, `-external`, `NOT external`\n- `createTime > \"2023-08-29T18:04:00Z\"`\n- `createTime > \"2023-08-29T18:04:00Z\" AND displayName = \"My Wallet\"`\n- `wallet_archived()` (Archived wallets only; set `show_archived` so archived wallets are returned)\n- `has_label('324234') AND has_label('vaults/32423/walletLabels/567890')` (Wallets that have both labels)",
             "in": "query",
             "name": "filter",
             "required": false,
@@ -8979,8 +9780,9 @@
         "operationId": "Wallets_CreateWallet",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9016,22 +9818,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}": {
       "get": {
         "description": "Retrieve a wallet by resource name.",
         "operationId": "Wallets_GetWallet",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9078,22 +9882,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}/addresses": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}/addresses": {
       "get": {
         "description": "Retrieve a list of all wallet addresses of a specific wallet.",
         "operationId": "Wallets_ListWalletAddresses",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet, or `-` to list addresses across all wallets in the vault.",
+            "example": "95257c5a522f",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9119,7 +9927,8 @@
             }
           },
           {
-            "description": "A filter expression that filters wallet addresses listed in the response.\n\nSupported fields and functions:\n| Name | Description | Example |\n|------|-------------|---------|\n| `address` | Filter by one or more on-chain addresses (`string...`). | `address(\"0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6\")` |\n| `network` | Filter by one or more networks (`string...`). | `network(\"networks/ethereum-mainnet\")` |\n\nTip: combine a wildcard wallet (`-`) in the parent with the `address` filter to look up\naddresses across all wallets in a vault.",
+            "description": "A filter expression in AIP-160 syntax. See [Filtering](https://docs.utila.io/reference/filtering).\n\nSupported fields and functions:\n| Name | Description | Example |\n|------|-------------|---------|\n| `address` | Filter by one or more on-chain addresses (`string...`). | `address(\"0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6\")` |\n| `network` | Filter by one or more networks (`string...`). | `network(\"networks/ethereum-mainnet\")` |\n\nTip: combine a wildcard wallet (`-`) in the parent with the `address` filter to look up\naddresses across all wallets in a vault.",
+            "example": "address(\"0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6\")",
             "in": "query",
             "name": "filter",
             "required": false,
@@ -9160,16 +9969,20 @@
         "operationId": "Wallets_CreateWalletAddress",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
+            "example": "95257c5a522f",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9205,30 +10018,36 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}/addresses/{address_id}": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}/addresses/{addressId}": {
       "get": {
         "description": "Retrieve a wallet address by resource name.",
         "operationId": "Wallets_GetWalletAddress",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
+            "example": "95257c5a522f",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet address.",
+            "example": "2387d38d2",
             "in": "path",
-            "name": "address_id",
+            "name": "addressId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9253,30 +10072,33 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}/addresses/{address_id}:queryBalances": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}/addresses/{addressId}:queryBalances": {
       "post": {
         "description": "Retrieve a list of all asset balances in a wallet address. Can be used also to retrieve assets across all wallet adresses of a wallet as per\n[AIP-159](https://google.aip.dev/159) by using '-' (the hyphen or dash character) as a wildcard character instead of wallet address ID in the parent.",
         "operationId": "Balances_QueryWalletAddressBalances",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet. Can be `-` to query across all wallets when `addressId` is also `-`.",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet address, or `-` to query balances across all addresses in the wallet.",
             "in": "path",
-            "name": "address_id",
+            "name": "addressId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9311,22 +10133,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}/addresses:batchGet": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}/addresses:batchGet": {
       "get": {
         "description": "Retrieve multiple wallet addresses by resource name.",
         "operationId": "Wallets_BatchGetWalletAddresses",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet, or `-` to retrieve wallet addresses across multiple wallets.",
+            "example": "95257c5a522f",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9364,22 +10190,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}:archive": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}:archive": {
       "post": {
         "description": "Archive a wallet.",
         "operationId": "Wallets_ArchiveWallet",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9415,22 +10243,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}:deriveContextHash": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}:deriveContextHash": {
       "post": {
         "description": "Derive a deterministic 32-byte value bound to (wallet main address,\nnetwork, application, context). The derivation is stateless: the same\ninputs always yield the same output (so it can be re-derived later), and\nchanging any input produces an independent, unpredictable output. This\nvalue should not be relied on for long-term confidentiality.",
         "operationId": "Wallets_DeriveContextHash",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
+            "example": "95257c5a522f",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9465,22 +10297,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}:getEvmZamaConfidentialActivation": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}:getEvmZamaConfidentialActivation": {
       "get": {
         "description": "Retrieve the confidential tokens a wallet is activated for, with the expiry\nof each activation.",
         "operationId": "ERC7984ConfidentialTokens_GetEVMZamaConfidentialActivation",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
+            "example": "203809def2",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9488,6 +10324,7 @@
           },
           {
             "description": "The resource name of the network whose activations should be returned.\n\nFormat: `networks/{network_id}`",
+            "example": "networks/ethereum-mainnet",
             "in": "query",
             "name": "network",
             "required": true,
@@ -9523,22 +10360,24 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}:queryBalances": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}:queryBalances": {
       "post": {
         "description": "Retrieve a list of all asset balances in a wallet. Can be used also to retrieve assets across all wallets as per\n[AIP-159](https://google.aip.dev/159) by using '-' (the hyphen or dash character) as a wildcard character instead of wallet ID in the parent.",
         "operationId": "Balances_QueryWalletBalances",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet, or `-` to query balances across all wallets in the vault.",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9573,22 +10412,26 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}:queryUTXOs": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}:queryUTXOs": {
       "post": {
         "description": "Retrieve a list of all UTXOs in a wallet.",
         "operationId": "Balances_QueryWalletUTXOs",
         "parameters": [
           {
+            "description": "The ID of the vault.",
+            "example": "1b25635a5b3f",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
+            "example": "95257c5a522f",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9623,22 +10466,76 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets/{wallet_id}:unarchive": {
+    "/v2/vaults/{vaultId}/wallets/{walletId}:setLabels": {
       "post": {
-        "description": "Unarchive a wallet.",
-        "operationId": "Wallets_UnarchiveWallet",
+        "description": "Set the labels assigned to one wallet.",
+        "operationId": "Wallets_SetWalletLabels",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "The ID of the wallet.",
             "in": "path",
-            "name": "wallet_id",
+            "name": "walletId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalletsSetWalletLabelsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2SetWalletLabelsResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "summary": "SetWalletLabels",
+        "tags": [
+          "Wallets"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultId}/wallets/{walletId}:unarchive": {
+      "post": {
+        "description": "Unarchive a wallet.",
+        "operationId": "Wallets_UnarchiveWallet",
+        "parameters": [
+          {
+            "description": "The ID of the vault.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ID of the wallet.",
+            "in": "path",
+            "name": "walletId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9674,14 +10571,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets:batchArchive": {
+    "/v2/vaults/{vaultId}/wallets:batchArchive": {
       "post": {
         "description": "Archive multiple wallets.",
         "operationId": "Wallets_BatchArchiveWallets",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9717,14 +10615,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets:batchGet": {
+    "/v2/vaults/{vaultId}/wallets:batchGet": {
       "get": {
         "description": "Retrieve multiple wallets by resource name.",
         "operationId": "Wallets_BatchGetWallets",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9775,14 +10674,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}/wallets:batchUnarchive": {
+    "/v2/vaults/{vaultId}/wallets:batchUnarchive": {
       "post": {
         "description": "Unarchive multiple wallets.",
         "operationId": "Wallets_BatchUnarchiveWallets",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9818,14 +10718,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}:queryBalances": {
+    "/v2/vaults/{vaultId}:queryBalances": {
       "post": {
         "description": "Retrieve a list of all asset balances in all wallets in a vault.",
         "operationId": "Balances_QueryBalances",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9860,14 +10761,15 @@
         ]
       }
     },
-    "/v2/vaults/{vault_id}:refreshAssetAddressBalance": {
+    "/v2/vaults/{vaultId}:refreshAssetAddressBalance": {
       "post": {
         "description": "Refreshes address balance for given address.",
         "operationId": "Balances_RefreshAssetAddressBalance",
         "parameters": [
           {
+            "description": "The ID of the vault.",
             "in": "path",
-            "name": "vault_id",
+            "name": "vaultId",
             "required": true,
             "schema": {
               "type": "string"
@@ -9915,14 +10817,6 @@
   ],
   "tags": [
     {
-      "description": "Utila provides a robust API for developers to programmatically leverage Utila's capabilities without compromising on security.\n\nThese abilities mainly include:\n\n1. **Monitoring** wallets, transactions, balances and other types of financial and blockchain data.\n2. Registering for various events using **webhooks**.\n3. **Initiating** transactions.\n4. Transaction **signing** via an automated co-signer.\n\n\nUtila Terminology:\n\n**Vault** - an organization's workspace having a single security policy and key material for all underlying assets.\nA vault can contain multiple wallets.\n\n**Wallet** - a set of blockchain addresses, grouped to serve a separate financial entity or functionality.\nEach wallet has a list of enabled chains. For each chain, a wallet will have a single blockchain address (except bitcoin).\n\n**Asset** - a cryptocurrency. \n\n**Balances** - the token or $USD equivalent amount of the assets in a wallet.\n\n**Transaction** - a logged asset transfer or a key signature action. \nA transaction can appear in different stages: created, approved, signed, published, mined and completed.\n\n**Service Account** - a virtual user account allowed to perform API based actions. \nA service account can be granted either a viewer or a signer role (co-signer).\n\n**Co-Signer** - A tool integrated in Utila CLI, which allows you to sign transactions automatically\nby accessing a secure key share programmatically in the organization's environment.\n\n",
-      "name": "Overview"
-    },
-    {
-      "description": "In order to autheticate with Utila API you will need to:\n\n1. Create a service account.\n1. Add the service account as a member to any desired vaults.\n1. Generate an access token and provide it alongside the request.\n\n## Create a Service Account\n\n1. Generate an RSA keypair to be used for the service account authentication (using `openssl`, KMS, etc.).\n\n1. In the [Console](https://console.utila.io) navigate to `Vault Settings` &rarr; `Service Accounts`.\n\n1. Create a new service account with the desired public key, display name and email address.\n\n1. Add your service account as a member to any desired vaults _(this operation is subject to admin quorum approval)_.\n\n## Generate Access Token Using Private Key\n\nGenerating an access token using a private key is done by signing using the private key associated with the service account on a JWT with the following claims:\n\n- `sub` (Subject): The email of the service account (e.g. `my-service-account@vault-aa11bb2cc33dd44.utilaserviceaccount.io`).\n- `aud` (Audience): The Utila API URI (`https://api.utila.io/`).\n- `exp` (Expiration Time): The expiration time of the token, must be no longer than an hour since the current time or since the `iat` (Issued At), if specified.\n\n### Python\n\n```python\nSERVICE_ACCOUNT_EMAIL = os.getenv('SA_EMAIL')\nSERVICE_ACCOUNT_PRIVATE_KEY = os.getenv('SA_PRIVATE_KEY')\n\ndef generate_token():\n    return jwt.encode(\n    {\n        \"sub\": SERVICE_ACCOUNT_EMAIL,\n        \"aud\": \"https://api.utila.io/\",\n        \"exp\": datetime.datetime.utcnow() + datetime.timedelta(hours=1)\n    },\n    SERVICE_ACCOUNT_PRIVATE_KEY,\n    algorithm=\"RS256\"\n)\n```\n\n### TypeScript\n\n```js\nimport jwt from 'jsonwebtoken';\n\nconst SERVICE_ACCOUNT_EMAIL = 'SA_EMAIL'\nconst SERVICE_ACCOUNT_PRIVATE_KEY = 'SA_PRIVATE_KEY'\n\nfunction generateToken() {\n  const options = <jwt.SignOptions>{\n    subject: SERVICE_ACCOUNT_EMAIL,\n    audience: \"https://api.utila.io/\",\n    expiresIn: \"1h\",\n    algorithm: <jwt.Algorithm>\"RS256\",\n  };\n  return jwt.sign({}, SERVICE_ACCOUNT_PRIVATE_KEY, options);\n}\n```\n\n## Using Access Token\n\nProvide the access token as a header parameter, `Authorization: Bearer ${Token}` to all endpoints of this API.\n\n### Python\n\n```python\nclass RestClient:\n    def __init__(self, token, domain):\n        self.token = token\n        self.domain = domain\n\n    def get(self, endpoint):\n        res = requests.get(f'https://{self.domain}{endpoint}', headers=self._common_headers())\n        res.raise_for_status()\n        return res.json()\n\n    def post(self, endpoint, req):\n        headers = self._common_headers()\n        headers['Content-Type'] = 'application/json'\n        res = requests.post(f'https://{self.domain}{endpoint}', headers=headers, json=req)\n        res.raise_for_status()\n        return res.json()\n\n    def _common_headers(self):\n        return {'Authorization': f'Bearer {self.token}'}\n```\n\n### Typescript\n\n```js\n/**\n * Simplistic REST client for making authenticated HTTP requests.\n * In real-life applications, this may be replaced with a more robust HTTP client package, such as `axios`.\n */\nexport class RestClient {\n\tconstructor(private readonly accessToken: string, private readonly domain: string) {\n\t}\n\n\tasync get(path: string): Promise<any> {\n\t\tconst res = await fetch(`https://${this.domain}${path}`, {\n\t\t\tmethod: 'GET',\n\t\t\theaders: this.buildCommonHeaders(),\n\t\t});\n\t\treturn res.json();\n\t}\n\n\tasync post(path: string, body: Record<string, unknown>): Promise<any> {\n\t\tconst res = await fetch(`https://${this.domain}${path}`, {\n\t\t\tmethod: 'POST',\n\t\t\theaders: this.buildCommonHeaders(),\n\t\t\tbody: JSON.stringify(body),\n\t\t});\n\t\treturn res.json();\n\t}\n\n\tprivate buildCommonHeaders(): Record<string, string> {\n\t\treturn {\n\t\t\t'Authorization': `Bearer ${this.accessToken}`,\n\t\t\t'Content-Type': 'application/json',\n\t\t};\n\t}\n}\n```\n",
-      "name": "Authentication"
-    },
-    {
       "name": "Vaults"
     },
     {
@@ -9935,6 +10829,9 @@
       "name": "Wallets"
     },
     {
+      "name": "Wallet Labels"
+    },
+    {
       "name": "Balances"
     },
     {
@@ -9944,32 +10841,11 @@
       "name": "Assets"
     },
     {
-      "name": "Policy"
-    },
-    {
       "name": "Gas Stations"
     },
     {
+      "description": "Confidential tokens (ERC-7984) hold encrypted balances and transfer amounts on\nchain. Each one wraps a single public token.\n\nA wallet's confidential balances are readable only while it is activated for\nthe token, and activations expire.",
       "name": "Confidential Tokens"
-    },
-    {
-      "description": "Webhooks are a powerful feature that enables you to stay up-to-date with events in Utila without the need for constant polling. Instead, we send data directly to your application when relevant events occur such as deposit to specific wallets, transaction state change, and wallet creation.\n\n## Webhook Creation\n\n1. In the [Console](https://console.utila.io) navigate to `Vault Settings` &rarr; `Webhooks`.\n\n1. Click on `Add Webhook`.\n\n1. Provide a display name for your webhook.\n\n1. Provide the URL where you want to receive webhook data. This is where we'll send notifications when the selected events occur.\\\n   You can test the endpoint by clicking on `Test` - this will send a test event to your endpoint.\n\n1. Select the events you want to be notified about. For example, you can choose to receive notifications when a new transaction is created.\n\n1. Click `Add` to save the webhook.\n\n## Webhook Event Payload\n\nWhen an event occurs, we'll send you a JSON payload containing the relevant information about the event.\\\n Here are example messages of what you might receive:\n\n### Transaction Created\n\n```json\n{\n  \"id\": \"94ea3ce9-fb6d-41f3-91aa-8c42f17df1f6\",\n  \"vault\": \"vaults/3bf247bc8ee2c\",\n  \"type\": \"TRANSACTION_CREATED\",\n  \"resourceType\": \"TRANSACTION\",\n  \"resource\": \"vaults/3bf247bc8ee2c/transactions/b6e3cd32e827\"\n}\n```\n\n### Transaction State Updated\n\n```json\n{\n  \"id\": \"9c683b37-bfb6-42f4-bcaa-1a6f46d3b6f8\",\n  \"vault\": \"vaults/3bf247bc8ee2c\",\n  \"type\": \"TRANSACTION_STATE_UPDATED\",\n  \"details\": {\n    \"transactionStateUpdated\": {\n      \"newState\": \"CONFIRMED\"\n    }\n  },\n  \"resourceType\": \"TRANSACTION\",\n  \"resource\": \"vaults/3bf247bc8ee2c/transactions/b6e3cd2e8217\"\n}\n```\n\n### Wallet Created\n\n```json\n{\n  \"id\": \"94ea3ce9-fb6d-41f3-91aa-8c42f17df1f6\",\n  \"vault\": \"vaults/3bf247bc8ee2c\",\n  \"type\": \"WALLET_CREATED\",\n  \"resourceType\": \"WALLET\",\n  \"resource\": \"vaults/3bf247bc8ee2c/wallets/b6e3cd32e827\"\n}\n```\n\n### Wallet Address Created\n\n```json\n{\n  \"id\": \"94ea3ce9-fb6d-41f3-91aa-8c42f17df1f6\",\n  \"vault\": \"vaults/3bf247bc8ee2c\",\n  \"type\": \"WALLET_ADDRESS_CREATED\",\n  \"resourceType\": \"WALLET_ADDRESS\",\n  \"resource\": \"vaults/3bf247bc8ee2c/wallets/b6e3cd32e827/addresses/4340c6919558\"\n}\n```\n\n### Transaction AML Screening Result Ready\n\n```json\n{\n  \"id\": \"30tv7byD3k1DLTU1xVVfeNnX3pa\",\n  \"vault\": \"vaults/489c81985ea0\",\n  \"type\": \"TRANSACTION_AML_SCREENING_RESULT_READY\",\n  \"details\": {\n    \"transactionAmlScreeningResultReady\": {\n      \"action\": \"ALLOW\"\n    }\n  },\n  \"resourceType\": \"TRANSACTION\",\n  \"resource\": \"vaults/489c81985ea0/transactions/fb9bb214db4a\"\n}\n``` \n\n## Webhook Security\n\nHere are some important requirements and guidelines to keep your webhook integration secure:\n\n- Use HTTPS in your webhook endpoint, to ensure data is encrypted in transit.\n\n- Validate the events using the signature attached in the request header:\n\n  - A signature on the event payload is attached in a request header named `x-utila-signature`.\n\n  - The signature is computed using RSA-4096 encryption, SHA512 hash and PSS padding, and encoded in base64.\n\n  - The signature can be validated using Utila's webhook public key:\n\n    ```text\n    -----BEGIN PUBLIC KEY-----\n    MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAulI1XPGRDFcymdf2zXvD\n    spfdTXA1g0NOavZ50+AtcQP7f+KTpXoO1bkr6x9dO2Jq8FHImRT1sbhKhcNXT4WC\n    dLSa/2Zh60QE3tp9d51o1XDSnzRMwcGbFyJ7C30DVpVEIwqD2Z5GRlzXinqIeVdY\n    GOubuVol/wOAynS32DX+6y2PiqbYj7P84csBOgpNT27Mc6InEqKb7LWQtU8LPttx\n    tfyceOPXE5G4h+UujPsPG6WN5MHHVbP9r6oneEF3knbfL3hCJRjwV9HfTtG6JyYr\n    25Dy6SOCphrlEZi8IGcKxL6fEMetDGGVCjm7XfHyt6fYoUonD9lZsvbSyUsRwf/1\n    +x77F2LxtzQyvMJR9jD16WUyzm+fUBSVQixxKnKSrVkeLqkmGboDTY5kw3doSVTP\n    zcGDzWkzqC3lgwRLnSg4J+koQY+yo9jYBbFdSp+/PfVmp9NEaBuCV63mp/85VWIh\n    1FRYe6lEdGZWdmIcbDvNYU/Cui/yGZoID7+sJJq/rWN0Qxx/0skEaT/083+iYLVA\n    QNLvWtmQfgNKPm6GeQknRUEWyWUJtq6ANeP/8hGVM1G/edOdLn+KfhXZvw41O5z1\n    uKHEqHIV+NaCNnFbDj924bJhA/fWNKxYv7/Nm44Wy1nXlgqdHiFkSqtjUBPmzE/n\n    yj92azWBq1RbGHY+9/POguMCAwEAAQ==\n    -----END PUBLIC KEY-----\n    ```\n\n  - See example below for validation\n\n## Webhook Response\n\nThe webhook endpoint is expected to respond with a success status code (200-299) to confirm the webhook event was received.\n\n## Webhook Retries\n\nIn case the webhook endpoint does not respond with a successful acknowledgment, we'll make multiple attempts to deliver the event using an exponential back-off mechanism (which means the time between each attempt gradually increases) for up to 24 hours, after which the event will be considered undeliverable and be discarded.\n\nThis retry mechanism ensures that even if there are temporary issues on your end, you have a 24-hour window to receive the event data successfully. It's designed to make your webhook integration as reliable as possible.\n\n## Webhook Example\n\nThe following code snippet is a webhook function configured to parse the event, handle it and return a 200 response upon successful handling.\n\n### Python\n\n```python\nimport base64\nfrom Cryptodome.PublicKey import RSA\nfrom Cryptodome.Signature import pss\nfrom Cryptodome.Hash import SHA512\nfrom flask import Flask, request\n\n\napp = Flask(__name__)\n\n@app.route('/webhook', methods=['POST'])\ndef webhook():\n    # Check if the request contains JSON data\n    if request.is_json:\n        data = request.get_json()\n\n\t\tif not verify_signature(request.headers.get('x-utila-signature'), request.data, utila_public_key):\n\t\t\treturn 'Invalid signature', 400\n\n        # Check the event type\n        event_type = data.get(\"type\")\n\n        if event_type:\n            # Process based on the event type\n            if event_type == \"TRANSACTION_CREATED\":\n                # handle_transaction_created(data)\n            elif event_type == \"TRANSACTION_STATE_UPDATED\":\n                # handle_transaction_state_updated(data)\n            else:\n                # handle_unknown_event(data)\n\n            # Respond with a success status code (HTTP 200 OK)\n            return '', 200\n\n    # If the request doesn't contain valid JSON data or an unknown event type, respond with an error\n    return 'Invalid request data or event type', 400\n\ndef verify_signature(signature_base64, data, public_key_pem):\n    try:\n        # Load the public key from its PEM-encoded representation\n        public_key = RSA.import_key(public_key_pem)\n\n        # Decode the base64-encoded signature\n        signature = base64.b64decode(signature_base64)\n\n        # Create a SHA-512 hash object and update it with the data\n        h = SHA512.new(data)\n\n        # Verify the signature\n        pss.new(public_key).verify(h, signature)\n\n        return True\n    except (ValueError, TypeError, AssertionError) as e:\n        print(f\"Signature verification failed: {str(e)}\")\n        return False\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)\n\n```\n\n### TypeScript\n\n```js\nimport { createVerify, constants } from \"crypto\";\nimport express from \"express\";\n\nconst publicKey = `...`;\nconst app = express();\nconst port = 5000;\n\nfunction verifyUtilaSignatureMiddleware(req, res, next) {\n  let data = \"\";\n\n  req.on(\"data\", (chunk) => (data += chunk));\n\n  req.on(\"end\", () => {\n    try {\n      const isValid = verifySignature(\n        req.headers[\"x-utila-signature\"],\n        data,\n        publicKey\n      );\n\n      if (!isValid) {\n        throw new Error(\"Signature verification failed\");\n      }\n\n      req.body = JSON.parse(data);\n      next();\n    } catch (e) {\n      res.status(401).send({ error: e.message });\n    }\n  });\n}\n\napp.post(\"/my-webhook\", verifyUtilaSignatureMiddleware, (req, res) => {\n  console.log(req.body);\n\n  if (req.body.type === \"TEST\") {\n    // Do something when the webhook type is TEST\n  }\n\n  return res.json({ success: true });\n});\n\nfunction verifySignature(signatureBase64, data, publicKey) {\n  try {\n    const signatureBuffer = Buffer.from(signatureBase64, \"base64\");\n    const verifier = createVerify(\"RSA-SHA512\");\n\n    verifier.update(data);\n\n    const isValid = verifier.verify(\n      {\n        key: publicKey,\n        padding: constants.RSA_PKCS1_PSS_PADDING,\n        saltLength: constants.RSA_PSS_SALTLEN_DIGEST,\n      },\n      signatureBuffer\n    );\n\n    return isValid;\n  } catch (error) {\n    return false;\n  }\n}\n\napp.listen(port, () => {\n  console.log(`Webhook server listening at http://localhost:${port}`);\n});\n```\n",
-      "name": "Webhooks"
-    },
-    {
-      "description": "The CLI is a tool that allows you to interact with the Utila API from the command line. Using the CLI you can set up a device, download key shares and sign transactions on a machine of your desire.\n\n## Downloads\n\nYou can download the CLI from the [Resource Center in the Utila Console](https://console.utila.io/resource-center).\n\n## CLI Commands\n\nThe CLI has several commands under its hood, some of which are:\n\n- `vaults` - Vault operations\n  - `list` - List vaults\n- `devices` - Device Operations\n  - `list` - List vault devices\n  - `register` - Create device\n- `keys` - Keys and key shares operations\n  - `list` - List vault keys\n  - `download` - Download and activate key share\n- `transactions` - Transaction operations\n  - `sign` - Sign a transaction\n- `cosigner` - Co-Signer operations\n  - `run` - Run the co-signer\n- `auth` - CLI Authentication configuration\n- `config` - CLI configuration\n- `utils` - CLI utils\n  - `generate-keypair` - Generate RSA key-pair\n\nFor a full list of commands, please read the CLI help by using the `--help` flag.\n\n## Authentication\n\nAuthentication in the CLI is done using a service account.\\\nPlease refer to the [Create a Service Account section](#tag/Authentication/Create-a-Service-Account) to learn how to create a service account.\n\nTo configure the CLI to authenticate using a service account, you'll need to set the authentication details for the service account using the `auth set-service-account-credentials` command, and specify the desired account to use when running a command using the `--account` top-level flag (or using the `$UTILA_ACCOUNT` environment variable).\n\nAlternatively, you can set the authentication details of the user, in one of following forms:\n\n- Set the service account's private key using the `$UTILA_SA_PRIVATE_KEY` environment variable\n- Put the service account's private key under the config dir in the following location: `<config-dir>/credentials/<account-email>/private_key.pem`\\\n\n## CLI config\n\nIn various CLI commands you will need to specify parameters like vault ID, device ID, key ID, etc.\n\nAs you probably will use the CLI with the same vault and the same device, for the ease of use, instead of specifying them on each and every command you can set the default parameters to use using the `config set` command, as follows:\\\n`./utila config set account <account-email>`\n\n## Device Creation\n\nTo be able to sign transactions using the CLI and the co-signer, a device and a key share are needed. Follow the following steps to create a device and download a key share.\n\n### Prepare a keypair for the device\n\nDevice creation requires a key-pair which will be associated with the device. You have multiple options of key-pairs to use for the device keypair:\n\n1. Re-use the keypair that is associated with the service account.\n1. Generate a new keypair.\\\n   You can do it by yourself, or by running the following command:\\\n   `./utila utils generate-keypair --name <key-file-name>`\n\n### Create device\n\nOnce you have your keypair ready, run the following commands to create a device:\\\n`./utila devices register --vault-id <vault-id> --private-device-key <private-key-file-path>`\n\n### Approve and sign the device\n\nNow that you've created a device for the service account, it needs to get approved by the admin quorum, signed and get the relevant wallet keyshares, which will be used for signing transactions.\n\nUse the Utila mobile app to approve and sign the service account's device.\n\n### Download the wallet keyshares\n\nNow that the device has been approved and signed by the admin quorum and encrypted wallet key shares were generated and uploaded for the new device, run the following command to download and decrypt the key shares:\\\n`./utila keys download --vault-id <vault-id> --device-id <device-id>`\n",
-      "name": "CLI"
-    },
-    {
-      "description": "The co-signer is a tool integrated in the CLI which allows you to sign transactions automatically.\n\nThe co-signer polls the transactions in a given vault, and operates on any transaction which is awaiting signature and for which the authenticated service account is set as the designated signer.\n\nThe co-signer has two modes of operation:\n\n- Sign all transactions - in this mode, the co-signer signs all the transactions which are designated to it.\n- Webhook - in this mode, the co-signer sends transactions which are designated to it to the specified webhook, and signs or cancels the transaction depending on the webhook's response.\n\n## Setup\n\nIn order to setup the co-signer, a device and a keyshare need to be created. Follow the steps under the [Device Creation section](https://api-preview.docs.utila.io/v2/index.html#tag/CLI/Device-Creation)\n\n## Sign all transactions\n\nIn order to run the co-signer in its basic configuration, which signs all of the relevant transactions, run the following command:\\\n`./utila cosigner run  --vault-id <vault-id> --device-id <device-id> --sign-all-txs`\n\n## Co-Signer Webhook\n\nYou can configure a webhook for the co-signer using the `--webhook-url` flag.\n\nEach transaction which is awaiting signtaure and designated to the authenticated service account will be sent to the specified webhook and based on the response the co-signer will sign or cancel the transaction.\n\nNote: Don't confuse the co-signer webhook with the event webhooks, which are configured using the console.\n\n### Webhook Input\n\nThe webhook will get the transaction object, as is supplied in the Utila API (same as in `ListTransactions`, etc.).\n\n### Webhook Output\n\nThe webhook is expected to respond with a status of `200 OK` and a JSON containing a boolean field `signTransaction`, which indicates if the transaction should be signed or canceled. For example:\n\n```json\n{\n  \"signTransaction\": true\n}\n```\n",
-      "name": "Co-Signer"
-    },
-    {
-      "description": "The current API version is v2.\nv1alpha1 is planned to be deprecated by 01/03/2025.\n",
-      "name": "Changelog"
-    },
-    {
-      "name": "WalletLabels"
     }
   ]
 }

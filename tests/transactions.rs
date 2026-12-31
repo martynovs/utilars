@@ -589,7 +589,7 @@ async fn transactions_get_curates_a_sponsored_submitting_transaction() {
         "request": {
             "sourceWallet": "vaults/abc/wallets/sponsor",
             "sponsorWallet": "vaults/abc/wallets/sponsor",
-            "evmSubmissionDetails": "vaults/abc/evmSubmissionDetails/s1",
+            "evmSubmission": "vaults/abc/evmSubmissions/s1",
             "blockingTransaction": "vaults/abc/transactions/tx0"
         },
         "evmTransaction": {
@@ -676,7 +676,7 @@ async fn transactions_get_curates_an_account_delegation() {
 async fn transactions_get_reads_empty_evm_fields_as_absent() {
     let tx = get_full(json!({
         "name": "vaults/abc/transactions/tx1",
-        "request": { "sponsorWallet": "", "evmSubmissionDetails": "", "blockingTransaction": "" },
+        "request": { "sponsorWallet": "", "evmSubmission": "", "blockingTransaction": "" },
         "evmTransaction": { "fromAddress": { "value": "" }, "fee": { "gasPrice": "" } }
     }))
     .await;
@@ -696,7 +696,7 @@ async fn transactions_get_reads_empty_evm_fields_as_absent() {
 async fn get_submission(body: serde_json::Value) -> utilars::Result<utilars::EvmSubmission> {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
-        .and(path("/v2/vaults/abc/evmSubmissionDetails/s1"))
+        .and(path("/v2/vaults/abc/evmSubmissions/s1"))
         .respond_with(ResponseTemplate::new(200).set_body_json(body))
         .mount(&server)
         .await;
@@ -708,8 +708,8 @@ async fn get_submission(body: serde_json::Value) -> utilars::Result<utilars::Evm
 
 #[tokio::test]
 async fn transactions_evm_submission_lists_its_members() {
-    let submission = get_submission(json!({ "evmSubmissionDetails": {
-        "name": "vaults/abc/evmSubmissionDetails/s1",
+    let submission = get_submission(json!({ "evmSubmission": {
+        "name": "vaults/abc/evmSubmissions/s1",
         "authorizationTransactions": ["vaults/abc/transactions/auth"],
         "userOpTransactions": ["vaults/abc/transactions/op"],
         "lastSubmittingTransaction": "vaults/abc/transactions/submit"
@@ -717,10 +717,7 @@ async fn transactions_evm_submission_lists_its_members() {
     .await
     .unwrap();
 
-    assert_eq!(
-        submission.name.to_string(),
-        "vaults/abc/evmSubmissionDetails/s1"
-    );
+    assert_eq!(submission.name.to_string(), "vaults/abc/evmSubmissions/s1");
     assert_eq!(
         submission.authorization_transactions[0].to_string(),
         "vaults/abc/transactions/auth"
@@ -738,5 +735,5 @@ async fn transactions_evm_submission_lists_its_members() {
 #[tokio::test]
 async fn transactions_evm_submission_missing_from_response_is_an_error() {
     let error = get_submission(json!({})).await.unwrap_err();
-    assert!(error.to_string().contains("evm_submission_details"));
+    assert!(error.to_string().contains("evm_submission"));
 }
