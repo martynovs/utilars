@@ -1,0 +1,12 @@
+{
+  "name": "utila-testapi",
+  "private": true,
+  "scripts": {
+    "build": "tsp compile main.tsp"
+  },
+  "devDependencies": {
+    "@martynovs/typespec-rust-api": "^0.8.8",
+    "@typespec/compiler": "^1.0.0",
+    "@typespec/http": "^1.0.0"
+  }
+}

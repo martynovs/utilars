@@ -1,13 +1,12 @@
-# cargo-crap file excludes. Globs are relative to the crate root (`--path` defaults to `.`):
-# `xtask/**` skips the dev-only tool the way `tests/**` skips tests, and (unlike `**/main.rs`)
-# won't catch a real `src/main.rs`.
-crap_excludes := "--exclude 'examples/**' --exclude 'benches/**' --exclude 'tests/**' --exclude 'src/generated.rs' --exclude 'xtask/**'"
+# cargo-crap file excludes. Globs are relative to the workspace root (`--path` defaults to `.`):
+# excludes generated code, tests, examples/benches, dev-only `xtask/**`, and thin CLI entrypoints.
+crap_excludes := "--exclude '**/examples/**' --exclude '**/benches/**' --exclude '**/tests/**' --exclude '**/generated.rs' --exclude 'crates/utila-mock/src/generated/**' --exclude 'xtask/**' --exclude 'crates/utilars/src/main.rs' --exclude 'crates/utilars/src/cli_format.rs' --exclude 'crates/utila-mock/src/main.rs'"
 
 # CRAP threshold read straight from `.cargo-crap.toml` (the same source cargo-crap uses), so the
 # gate predicate can't drift from the report. Falls back to cargo-crap's built-in default (30).
 crap_threshold := shell("v=$(grep -E '^threshold[[:space:]]*=' .cargo-crap.toml 2>/dev/null | sed -E 's/[^0-9]+//g'); echo ${v:-30}")
 
-# Clippy the whole workspace with the pedantic lints (generated.rs self-allows; see CLAUDE.md).
+# Clippy the whole workspace with the pedantic lints (generated.rs self-allows; see AGENTS.md).
 clippy:
   @cargo clippy --workspace --all-targets
 
@@ -25,17 +24,22 @@ ci:
   echo "== msrv (1.91)";    RUSTFLAGS="" rustup run 1.91.0 cargo check -p utilars --locked
   echo "== codegen drift"
   # Regenerate hermetically and compare with what is on disk now (CI compares with the commit).
-  cp src/generated.rs tmp/generated.before.rs
+  cp crates/utilars/src/generated.rs tmp/generated.before.rs
   cp openapi/utila.v2.meta.json tmp/meta.before.json
   RUSTFLAGS="" cargo xtask gen
-  cmp src/generated.rs tmp/generated.before.rs
+  cmp crates/utilars/src/generated.rs tmp/generated.before.rs
   cmp openapi/utila.v2.meta.json tmp/meta.before.json
   echo "== crap + coverage"; just gate
   echo "== all CI jobs passed"
 
 # Run the demo CLI (binary `utilars`). Reads creds from env; pass args after the recipe, e.g. `just cli vaults`.
 cli *args:
-  @cargo run --quiet --example utilars -- {{ args }}
+  @cargo run --quiet -p utilars --bin utilars -- {{ args }}
+
+# Regenerate the utila-mock control-plane Rust server & client from testapi/*.tsp.
+gen-testapi:
+  @cd testapi && npm run build
+  @rustfmt --edition 2021 crates/utila-mock/src/generated/types.rs crates/utila-mock/src/generated/axum.rs crates/utila-mock/src/generated/client.rs
 
 # Generate a cargo-crap CRAP report (cyclomatic complexity x test coverage).
 crap:
@@ -135,9 +139,9 @@ coverage:
     cargo llvm-cov --workspace --lcov --output-path tmp/lcov.info >/dev/null
   fi
   cargo crap --lcov tmp/lcov.info {{ crap_excludes }} --format json --output tmp/crap-now.json >/dev/null
-  echo "PER-FILE LINE COVERAGE (source, excl. generated, examples, tests)"
+  echo "PER-FILE LINE COVERAGE (source, excl. generated, CLI bins, xtask, tests)"
   echo "─────────────────────────────────────────────────────────────────────"
-  cargo llvm-cov report --summary-only --ignore-filename-regex 'generated.rs|xtask|tests/' \
+  cargo llvm-cov report --summary-only --ignore-filename-regex 'generated\.rs|utila-mock/src/generated/|xtask/|tests/|utilars/src/main\.rs|utilars/src/cli_format\.rs|utila-mock/src/main\.rs' \
   | awk '$1 ~ /\.rs$/ { cov=$10; gsub(/%/,"",cov); b=int(cov/2.5); s=""; for(i=0;i<b;i++)s=s"█"; printf "  %-25s %6.2f  %s\n",$1,cov,s }'
   echo ""
   echo "PER-FUNCTION COVERAGE DISTRIBUTION (threshold = 90%)"
@@ -164,18 +168,19 @@ coverage:
   fi
   echo "Threshold OK: every function ≥90% line coverage"
 
-# List hand-written .rs files (src, xtask, tests) over 30k — a "consider splitting" smell.
+# List hand-written .rs files (crates, xtask) over 30k — a "consider splitting" smell.
 large-files:
   #!/usr/bin/env bash
   set -euo pipefail
-  # src/generated.rs is excluded — machine-generated and intentionally large.
-  found=$(find src xtask/src tests -type f -name '*.rs' ! -name 'generated.rs' -size +30k)
+  # generated.rs and crates/utila-mock/src/generated/* are machine-generated and intentionally large.
+  found=$(find crates xtask/src -type f -name '*.rs' ! -name 'generated.rs' ! -path 'crates/utila-mock/src/generated/*' -size +30k)
   if [ -z "$found" ]; then
     echo "(no hand-written source file over 30k)"
   else
     # `wc -lc` → lines + bytes; sort by size (bytes), print both.
     echo "$found" | xargs wc -lc | grep -v ' total$' | sort -rnk2 \
       | awk '{printf "  %6s lines  %7.1f KB  %s\n",$1,$2/1024,$3}'
+    exit 1
   fi
 
 # Clean ./tmp directory.

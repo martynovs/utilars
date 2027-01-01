@@ -28,7 +28,7 @@ jobs:
           components: rustfmt
       - run: cargo fmt --all --check
 
-  # Pedantic clippy over the whole workspace + all targets. (src/generated.rs self-allows.)
+  # Pedantic clippy over the whole workspace + all targets. (crates/utilars/src/generated.rs self-allows.)
   clippy:
     name: clippy (pedantic)
     runs-on: ubuntu-latest
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      # Doctests are disabled crate-wide (doctest = false), so plain `test` covers everything.
+      # Doctests are disabled on `utilars` (doctest = false); plain `test` runs all workspace tests.
       - run: cargo test --workspace
 
   # MSRV: the published `rust-version` (1.91). Check the library builds on exactly that
@@ -66,7 +66,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo check -p utilars --locked
 
-  # Spec-drift gate (tasks 0.5 / V3). `src/generated.rs` is codegen output — never hand-edited —
+  # Spec-drift gate (tasks 0.5 / V3). `crates/utilars/src/generated.rs` is codegen output — never hand-edited —
   # and must match a fresh regen from the committed spec. Regenerate hermetically (no network:
   # `gen` reads the vendored openapi/utila.v2.json, unlike `pull`) and fail if either the
   # generated client or its provenance sidecar drifts. Catches hand-edits to the generated file
@@ -84,7 +84,7 @@ jobs:
       - run: cargo xtask gen
       - name: Fail on drift
         run: |
-          if ! git diff --exit-code src/generated.rs openapi/utila.v2.meta.json; then
+          if ! git diff --exit-code crates/utilars/src/generated.rs openapi/utila.v2.meta.json; then
             echo "::error::Generated code is out of date. Run \`cargo xtask gen\` and commit the result." >&2
             exit 1
           fi

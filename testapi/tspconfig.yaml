@@ -1,0 +1,12 @@
+emit:
+  - "@martynovs/typespec-rust-api"
+options:
+  "@martynovs/typespec-rust-api":
+    rust-output-dir: "{project-root}/../crates/utila-mock/src/generated"
+    types-path: "crate::control_api::types"
+    document: none
+    server: true
+    client: true
+    client-reqwest: true
+    refusal-type: "crate::api::ControlErr"
+    untyped-responses: allow

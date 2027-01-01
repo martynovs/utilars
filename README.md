@@ -218,9 +218,9 @@ advisory **RUSTSEC-2023-0071** (the "Marvin" timing side-channel), which affects
 **verification** (webhooks) and signing in tests, so the advisory does not apply to this usage.
 The fix lands in `rsa 0.10`, currently a pre-release.
 
-## Demo CLI
+## CLI
 
-`examples/cli.rs` is a worked example compiled as the binary **`utilars`**:
+`crates/utilars` ships the **`utilars`** CLI binary:
 
 ```sh
 export UTILA_ACCOUNT='my-sa@vault-xxxxxxxx.utilaserviceaccount.io'
@@ -228,18 +228,18 @@ export UTILA_PRIVATE_KEY_PATH=/path/to/key.pem        # local PEM (file)
 # …or inline (raw / `\n`-escaped / base64): export UTILA_PRIVATE_KEY_PEM="$(base64 < key.pem)"
 # …or AWS KMS (build with --features aws):  export UTILA_KMS_KEY_URL='awskms:///arn:aws:kms:…'
 
-cargo run --example utilars -- vaults
-cargo run --example utilars -- balances <vault-id>
-cargo run --example utilars -- transaction <vault-id> <transaction-id>       # gas, sponsor, submission
-cargo run --example utilars -- evm-submission <vault-id> <submission-id>    # sponsored EVM bundle
-cargo run --example utilars -- transfer <vault-id> --asset … --from … --to … --amount 1.5
-cargo run --example utilars -- send evm <vault-id> --from … --network … --to 0xContract --data 0x…
+cargo run -p utilars -- vaults
+cargo run -p utilars -- balances <vault-id>
+cargo run -p utilars -- transaction <vault-id> <transaction-id>       # gas, sponsor, submission
+cargo run -p utilars -- evm-submission <vault-id> <submission-id>    # sponsored EVM bundle
+cargo run -p utilars -- transfer <vault-id> --asset … --from … --to … --amount 1.5
+cargo run -p utilars -- send evm <vault-id> --from … --network … --to 0xContract --data 0x…
 ```
 
 ## How the client is generated
 
-The low-level transport (`src/generated.rs`) is generated from Utila's OpenAPI spec with
-[progenitor](https://docs.rs/progenitor); the hand-written facade in `src/*.rs` wraps it with
+The low-level transport (`crates/utilars/src/generated.rs`) is generated from Utila's OpenAPI spec with
+[progenitor](https://docs.rs/progenitor); the hand-written facade in `crates/utilars/src/*.rs` wraps it with
 typed inputs/outputs, pagination, and asset enrichment. The committed generated code is stamped
 with the spec revision it came from (see its header and `openapi/utila.v2.meta.json`). Regenerate
 with `cargo xtask pull` (fetch the spec) and `cargo xtask gen` (regenerate).
@@ -255,7 +255,7 @@ needs ≥1.85); native `async fn` in traits (1.75) is also used.
 Issues and pull requests are welcome at
 [github.com/martynovs/utilars](https://github.com/martynovs/utilars).
 
-The hand-written facade lives in `src/*.rs`; `src/generated.rs` is codegen output — don't edit
+The hand-written facade lives in `crates/utilars/src/*.rs`; `crates/utilars/src/generated.rs` is codegen output — don't edit
 it by hand (regenerate with `cargo xtask gen`). Before opening a PR, run the gates in order:
 
 ```sh

@@ -1,0 +1,6 @@
+target/
+testapi/node_modules/
+tmp/
+.git/
+*.sqlite
+*.db

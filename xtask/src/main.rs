@@ -1,7 +1,7 @@
 //! Build tasks for the utilars crate.
 //!
 //! - `cargo xtask pull` — fetch the Utila OpenAPI spec into `openapi/utila.v2.json`.
-//! - `cargo xtask gen`  — regenerate `src/generated.rs` from the vendored spec.
+//! - `cargo xtask gen`  — regenerate `crates/utilars/src/generated.rs` from the vendored spec.
 //!
 //! The generated client carries an `Arc<crate::auth::TokenManager>` as its inner state
 //! and authenticates every request via the async pre-hook `crate::auth::inject_bearer`.
@@ -16,7 +16,7 @@ use sha2::{Digest, Sha256};
 const SPEC_URL: &str = "https://docs.utila.io/openapi/latest_apidocs-v2-readme.openapi.json";
 const SPEC_PATH: &str = "openapi/utila.v2.json";
 const PROVENANCE_PATH: &str = "openapi/utila.v2.meta.json";
-const OUT_PATH: &str = "src/generated.rs";
+const OUT_PATH: &str = "crates/utilars/src/generated.rs";
 
 /// Where the vendored spec came from and which exact revision it is. The spec's `info`
 /// only carries a coarse `version` (`v2`) and no date, so `sha256` (of the committed
@@ -169,8 +169,8 @@ fn gen() -> Result<()> {
         short_sha(&prov.sha256),
         prov.source,
     );
-    // The `// @generated` marker + `format_generated_files = false` in rustfmt.toml make
-    // `cargo fmt` skip this file, so the prettyplease output is committed verbatim.
+    // The generated module is declared `#[rustfmt::skip] mod generated;` in `crates/utilars/src/lib.rs`,
+    // so `cargo fmt` leaves this file verbatim as prettyplease wrote it.
     fs::write(OUT_PATH, format!("{header}\n{body}"))?;
     eprintln!("wrote {OUT_PATH} ({} bytes)", body.len());
     Ok(())
