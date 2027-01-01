@@ -181,9 +181,10 @@ pub(crate) const fn is_terminal_failure(state: V2TransactionStateEnum) -> bool {
 
 pub(crate) fn enum_to_wire(state: V2TransactionStateEnum) -> String {
     serde_json::to_value(state)
-        .ok()
-        .and_then(|v| v.as_str().map(ToString::to_string))
-        .unwrap_or_else(|| "AWAITING_APPROVAL".into())
+        .unwrap_or_default()
+        .as_str()
+        .unwrap_or("AWAITING_APPROVAL")
+        .to_string()
 }
 
 pub(crate) fn wire_to_state(s: &str) -> V2TransactionStateEnum {

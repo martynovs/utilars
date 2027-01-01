@@ -91,20 +91,22 @@ pub fn authenticate(
 /// `Bearer bob`, or distinct unverified JWTs) map to distinct voters for quorum checks.
 fn permissive_subject_from_token(token: &str) -> String {
     let mut parts = token.split('.');
-    if let (Some(_), Some(payload_b64), Some(_), None) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
-    {
-        if let Ok(bytes) = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(payload_b64) {
-            if let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes) {
-                if let Some(sub) = val
-                    .get("sub")
-                    .and_then(serde_json::Value::as_str)
-                    .filter(|s| !s.is_empty())
-                {
-                    return sub.to_string();
-                }
-            }
-        }
-    }
-    token.to_string()
+    let payload_b64 = match (parts.next(), parts.next(), parts.next(), parts.next()) {
+        (Some(_), Some(p), Some(_), None) => Some(p),
+        _ => None,
+    };
+    payload_b64
+        .and_then(|p| {
+            base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(p)
+                .ok()
+        })
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .and_then(|v| {
+            v.get("sub")
+                .and_then(serde_json::Value::as_str)
+                .map(ToString::to_string)
+        })
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| token.to_string())
 }

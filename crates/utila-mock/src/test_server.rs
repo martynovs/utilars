@@ -77,20 +77,12 @@ impl TestServerBuilder {
     pub async fn start(self) -> Result<TestServer> {
         let engine = self.build_engine().await?;
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
-        let addr = listener.local_addr()?;
-        let base_url = format!("http://{addr}");
+        let base_url = format!("http://{}", listener.local_addr()?);
+        let client = build_test_client(&base_url, None)?;
         let router = build_router(engine.clone());
         let task = tokio::spawn(async move {
             drop(axum::serve(listener, router).await);
         });
-
-        let signer = SignerSource::local_pem(TEST_RSA_PEM.as_bytes())
-            .map_err(|e| anyhow::anyhow!("test signer: {e}"))?;
-        let client = UtilaClient::builder()
-            .credential(TEST_SERVICE_ACCOUNT, signer)
-            .base_url(&base_url)
-            .build()
-            .map_err(|e| anyhow::anyhow!("build test UtilaClient: {e}"))?;
 
         Ok(TestServer {
             engine,
@@ -104,16 +96,6 @@ impl TestServerBuilder {
     /// Start on a temporary Unix domain socket (zero TCP ports; works in `--network=none` sandboxes).
     #[cfg(unix)]
     pub async fn start_unix(self) -> Result<TestServer> {
-        struct SocketCleanup(Option<(PathBuf, JoinHandle<()>)>);
-        impl Drop for SocketCleanup {
-            fn drop(&mut self) {
-                if let Some((path, task)) = self.0.take() {
-                    task.abort();
-                    drop(std::fs::remove_file(path));
-                }
-            }
-        }
-
         let engine = self.build_engine().await?;
         let short_id = Uuid::new_v4().simple().to_string();
         let short_id = short_id.get(..12).unwrap_or(&short_id);
@@ -122,30 +104,16 @@ impl TestServerBuilder {
 
         let listener = tokio::net::UnixListener::bind(&socket_path)
             .with_context(|| format!("bind unix socket {}", socket_path.display()))?;
+        let base_url = "http://localhost".to_string();
+        let http = utilars::reqwest::Client::builder()
+            .unix_socket(socket_path.as_path())
+            .build()?;
+        let client = build_test_client(&base_url, Some(http))?;
         let router = build_router(engine.clone());
         let task = tokio::spawn(async move {
             drop(axum::serve(listener, router).await);
         });
-        let http = {
-            let mut guard = SocketCleanup(Some((socket_path.clone(), task)));
-            let http = utilars::reqwest::Client::builder()
-                .unix_socket(socket_path.as_path())
-                .build()?;
-            let signer = SignerSource::local_pem(TEST_RSA_PEM.as_bytes())
-                .map_err(|e| anyhow::anyhow!("test signer: {e}"))?;
-            let base_url = "http://localhost".to_string();
-            let client = UtilaClient::builder()
-                .credential(TEST_SERVICE_ACCOUNT, signer)
-                .base_url(&base_url)
-                .http_client(http)
-                .build()
-                .map_err(|e| anyhow::anyhow!("build UDS test UtilaClient: {e}"))?;
-            let Some((path, task)) = guard.0.take() else {
-                anyhow::bail!("missing server task");
-            };
-            (client, base_url, path, task)
-        };
-        let (client, base_url, socket_path, task) = http;
+
         Ok(TestServer {
             engine,
             client,
@@ -183,6 +151,20 @@ impl Drop for TestServer {
             drop(std::fs::remove_file(path));
         }
     }
+}
+
+fn build_test_client(
+    base_url: &str,
+    http: Option<utilars::reqwest::Client>,
+) -> Result<UtilaClient> {
+    let signer = SignerSource::local_pem(TEST_RSA_PEM.as_bytes()).context("test signer")?;
+    let mut b = UtilaClient::builder()
+        .credential(TEST_SERVICE_ACCOUNT, signer)
+        .base_url(base_url);
+    if let Some(client) = http {
+        b = b.http_client(client);
+    }
+    b.build().context("build test UtilaClient")
 }
 
 impl TestServer {

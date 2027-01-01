@@ -503,3 +503,96 @@ async fn transition_guard_awaiting_rejection_and_inbound_manual_pause() {
         .unwrap();
     assert_eq!(dep.state, V2TransactionStateEnum::Mined);
 }
+
+#[tokio::test]
+async fn seed_full_surface_and_replace_funded_tx_with_note() {
+    use utila_mock::api::control::{
+        SeedExternalBalance, SeedRequest, SeedVault, SeedWallet, SeedWalletAddress,
+    };
+    use utila_mock::config::AssetAmount;
+    use utila_mock::db::catalog::{AssetRecord, NetworkRecord};
+    use utila_mock::webhooks::CreateWebhookRequest;
+    use utila_mock::{AssetId, NetworkId, VaultId, WalletId};
+
+    let engine = test_engine(TxMode::Manual).await;
+    let seed = SeedRequest {
+        networks: vec![NetworkRecord {
+            id: NetworkId::from_static("custom-net"),
+            display_name: "Custom Net".into(),
+            family: "EVM".into(),
+            testnet: true,
+            caip2: None,
+            batch_contract_address: None,
+        }],
+        assets: vec![AssetRecord {
+            id: AssetId::from_static("native.custom-net"),
+            display_name: "Custom Coin".into(),
+            symbol: "CST".into(),
+            network: "custom-net".into(),
+            decimals: 18,
+            contract_address: None,
+        }],
+        vaults: vec![SeedVault {
+            id: Some(VaultId::new("v_seed")),
+            display_name: "Seeded".into(),
+            config: None,
+            wallets: vec![SeedWallet {
+                id: Some(WalletId::new("w_seed")),
+                display_name: "Wallet".into(),
+                networks: vec!["ethereum-mainnet".into()],
+                external: false,
+                archived: false,
+                addresses: vec![SeedWalletAddress {
+                    network: "ethereum-mainnet".into(),
+                    address: Some("0x2222222222222222222222222222222222222222".into()),
+                    display_name: Some("Primary".into()),
+                }],
+                balances: vec![AssetAmount {
+                    asset: AssetId::ETH,
+                    amount: "5".into(),
+                    frozen: None,
+                }],
+            }],
+        }],
+        external_balances: vec![],
+        webhooks: vec![CreateWebhookRequest {
+            url: "http://127.0.0.1:1/seed-hook".into(),
+            vault_id: Some(VaultId::new("v_seed")),
+            event_types: None,
+            enabled: true,
+        }],
+    };
+    let seeded = engine.seed(&seed).await.unwrap();
+    assert_eq!(seeded.webhook_ids.len(), 1);
+    assert_eq!(
+        seeded.vaults[0].wallets[0].addresses[0].address,
+        "0x2222222222222222222222222222222222222222"
+    );
+
+    // Invalid external balance amount surfaces as an Engine::seed error.
+    let bad_seed = SeedRequest {
+        external_balances: vec![SeedExternalBalance {
+            address: "0xbad".into(),
+            balances: vec![AssetAmount {
+                asset: AssetId::ETH,
+                amount: "not-a-decimal".into(),
+                frozen: None,
+            }],
+        }],
+        ..SeedRequest::default()
+    };
+    let _ = engine.seed(&bad_seed).await.unwrap_err();
+
+    // Replace a non-terminal wallet-funded transaction with an explicit note.
+    let tx = engine
+        .initiate_transaction("v1", Some("rep-1"), &transfer_req("0xext", "1.5"), "alice")
+        .await
+        .unwrap();
+    let replaced = engine
+        .replace_transaction("v1", &tx.id, Some("bump fee".into()))
+        .await
+        .unwrap();
+    assert_eq!(replaced.note.as_deref(), Some("bump fee"));
+    assert!(replaced.reserved);
+    assert_eq!(replaced.state, "PUBLISHED");
+}

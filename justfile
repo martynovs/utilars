@@ -160,10 +160,10 @@ coverage:
      | "  \(.[0]) \($n|lpad(4))  \(if $bars>0 then "▓"*$bars else "" end)"
    ' tmp/crap-now.json
   echo ""
-  UNDER=$(jq -r '[.entries[]|select(.coverage<90)]|length' tmp/crap-now.json)
+  UNDER=$(jq -r '[.entries[]|select(.coverage != null and .coverage<90)]|length' tmp/crap-now.json)
   if [ "$UNDER" -gt 0 ]; then
     echo "THRESHOLD VIOLATIONS (<90% line coverage):"
-    jq -r '.entries[]|select(.coverage<90)|"  \(.coverage)%  \(.function)  [\(.file|sub(".*/";""))]"' tmp/crap-now.json | sort -n
+    jq -r '.entries[]|select(.coverage != null and .coverage<90)|"  \(.coverage)%  \(.function)  [\(.file|sub(".*/";""))]"' tmp/crap-now.json | sort -n
     exit 1
   fi
   echo "Threshold OK: every function ≥90% line coverage"

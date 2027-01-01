@@ -213,34 +213,22 @@ fn lex_ident(input: &str, start: usize) -> (&str, usize) {
 }
 
 fn lex_string(input: &str, start: usize, quote: u8) -> Result<(String, usize), FilterError> {
-    let bytes = input.as_bytes();
-    let mut i = start + 1;
+    let quote_ch = char::from(quote);
+    let mut chars = input.get(start + 1..).unwrap_or("").char_indices();
     let mut out = String::new();
-    while i < bytes.len() {
-        let Some(&b) = bytes.get(i) else {
-            break;
-        };
-        if b == b'\\' {
-            let Some(&esc) = bytes.get(i + 1) else {
+    while let Some((rel, ch)) = chars.next() {
+        if ch == '\\' {
+            let Some((_, esc)) = chars.next() else {
                 return Err(FilterError {
-                    offset: i,
+                    offset: start + 1 + rel,
                     message: "unterminated escape sequence".into(),
                 });
             };
-            out.push(char::from(esc));
-            i += 2;
-        } else if b == quote {
-            return Ok((out, i + 1));
+            out.push(esc);
+        } else if ch == quote_ch {
+            return Ok((out, start + 1 + rel + ch.len_utf8()));
         } else {
-            let ch = input
-                .get(i..)
-                .and_then(|s| s.chars().next())
-                .ok_or_else(|| FilterError {
-                    offset: i,
-                    message: "invalid utf-8 in string literal".into(),
-                })?;
             out.push(ch);
-            i += ch.len_utf8();
         }
     }
     Err(FilterError {

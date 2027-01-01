@@ -536,3 +536,90 @@ async fn control_plane_http_endpoints_faults_and_501_fallback() {
 
     verify_concurrent_idempotent_initiate(&server).await;
 }
+
+#[tokio::test]
+async fn refresh_balance_by_address_permissive_jwt_and_unreachable_webhook() {
+    use base64::Engine as _;
+
+    let server = TestServer::start().await.expect("start");
+    let seeded = server.seed(&basic_seed()).await.expect("seed");
+    let eth_addr = seeded.vaults[0].wallets[0].addresses[0].address.clone();
+    let base = server.base_url();
+    let http = utilars::reqwest::Client::new();
+
+    // Missing `:action` on POST /v2/vaults/{vaultId} returns 404.
+    assert_eq!(
+        http.post(format!("{base}/v2/vaults/v1"))
+            .header("authorization", "Bearer any")
+            .send()
+            .await
+            .expect("no colon")
+            .status()
+            .as_u16(),
+        404
+    );
+
+    // refreshAssetAddressBalance with an existing address and an unknown address.
+    for addr in [
+        eth_addr.as_str(),
+        "0x0000000000000000000000000000000000000000",
+    ] {
+        assert_eq!(
+            http.post(format!("{base}/v2/vaults/v1:refreshAssetAddressBalance"))
+                .header("authorization", "Bearer any")
+                .json(&serde_json::json!({
+                    "asset": "assets/native.ethereum-mainnet",
+                    "address": addr
+                }))
+                .send()
+                .await
+                .expect("refresh by addr")
+                .status()
+                .as_u16(),
+            200
+        );
+    }
+
+    // Unverified 3-part JWT in permissive mode extracts `sub` as the caller identity.
+    let hdr = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(r#"{"alg":"none"}"#);
+    let pay = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(r#"{"sub":"jwt-voter"}"#);
+    let jwt = format!("{hdr}.{pay}.sig");
+    assert_eq!(
+        http.get(format!("{base}/v2/vaults/v1"))
+            .header("authorization", format!("Bearer {jwt}"))
+            .send()
+            .await
+            .expect("jwt permissive")
+            .status()
+            .as_u16(),
+        200
+    );
+
+    // Unreachable webhook target records a Failed delivery with http_status=None.
+    let _ = server
+        .webhooks
+        .add_target(
+            utila_mock::webhooks::CreateWebhookRequest {
+                url: "http://127.0.0.1:1/unreachable".into(),
+                vault_id: Some(VaultId::new("v1")),
+                event_types: None,
+                enabled: true,
+            },
+            &server.clock,
+        )
+        .await;
+    let _ = server
+        .client()
+        .wallets()
+        .create(VaultId::new("v1"), "Trigger Unreachable Hook")
+        .send()
+        .await
+        .expect("create wallet");
+    let failed = server.webhooks.list_deliveries(
+        Some("v1"),
+        None,
+        None,
+        Some(utila_mock::webhooks::WebhookDeliveryStatus::Failed),
+    );
+    assert!(failed.iter().any(|d| d.http_status.is_none()));
+}

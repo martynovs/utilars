@@ -156,7 +156,7 @@ impl FaultRegistry {
     }
 
     pub fn list(&self) -> Vec<FaultRule> {
-        self.rules.read().map_or_default(|g| g.clone())
+        self.rules.read().map_or_else(|_| Vec::new(), |g| g.clone())
     }
 
     pub async fn clear(&self) {

@@ -65,7 +65,7 @@ pub async fn vault_post_action(
         }
         "refreshAssetAddressBalance" => {
             let req: RefreshBody = serde_json::from_slice(&body).unwrap_or_default();
-            let asset = req.asset.as_deref().map_or_default(bare_asset_id);
+            let asset = req.asset.as_deref().map_or("", bare_asset_id);
             let matched = match req.address.as_deref() {
                 Some(addr) => {
                     if let Some(addr_row) = engine

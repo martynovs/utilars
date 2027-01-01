@@ -175,7 +175,9 @@ impl WebhookDispatcher {
     }
 
     pub fn list_targets(&self) -> Vec<WebhookTarget> {
-        self.targets.read().map_or_default(|g| g.clone())
+        self.targets
+            .read()
+            .map_or_else(|_| Vec::new(), |g| g.clone())
     }
 
     pub async fn remove_target(&self, id: &str) -> bool {
@@ -210,15 +212,18 @@ impl WebhookDispatcher {
         resource: Option<&str>,
         status: Option<WebhookDeliveryStatus>,
     ) -> Vec<WebhookDelivery> {
-        self.deliveries.read().map_or_default(|g| {
-            g.iter()
-                .filter(|d| vault_id.is_none_or(|v| d.vault_id == v))
-                .filter(|d| event_type.is_none_or(|e| d.event_type == e))
-                .filter(|d| resource.is_none_or(|r| d.resource == r))
-                .filter(|d| status.is_none_or(|s| d.status == s))
-                .cloned()
-                .collect()
-        })
+        self.deliveries.read().map_or_else(
+            |_| Vec::new(),
+            |g| {
+                g.iter()
+                    .filter(|d| vault_id.is_none_or(|v| d.vault_id == v))
+                    .filter(|d| event_type.is_none_or(|e| d.event_type == e))
+                    .filter(|d| resource.is_none_or(|r| d.resource == r))
+                    .filter(|d| status.is_none_or(|s| d.status == s))
+                    .cloned()
+                    .collect()
+            },
+        )
     }
 
     /// Build a Utila-compatible JSON event envelope, sign it, record it, and POST to matching targets.

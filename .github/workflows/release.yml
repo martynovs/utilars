@@ -1,0 +1,92 @@
+name: Build & release binaries
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            musl: true
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+            musl: true
+          - target: aarch64-apple-darwin
+            os: macos-14
+            musl: false
+          - target: x86_64-apple-darwin
+            os: macos-14
+            musl: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Install musl tools
+        if: matrix.musl
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build release binaries
+        env:
+          RUSTFLAGS: ${{ matrix.musl && '-C target-feature=+crt-static' || '' }}
+        run: |
+          if [ "${{ matrix.musl }}" = "true" ]; then
+            cargo build --release --locked --target ${{ matrix.target }} -p utila-mock --bin utila-mock --features musl
+          else
+            cargo build --release --locked --target ${{ matrix.target }} -p utila-mock --bin utila-mock
+          fi
+          cargo build --release --locked --target ${{ matrix.target }} -p utilars --bin utilars
+
+      - name: Package tarballs
+        run: |
+          mkdir -p dist
+          for bin in utila-mock utilars; do
+            cp "target/${{ matrix.target }}/release/$bin" "dist/$bin"
+            tar -czf "dist/${bin}-${{ matrix.target }}.tar.gz" -C dist "$bin"
+            rm "dist/$bin"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaries-${{ matrix.target }}
+          path: dist/*.tar.gz
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        run: (cd dist && sha256sum *.tar.gz > SHA256SUMS.txt)
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
