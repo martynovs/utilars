@@ -6,6 +6,10 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+concurrency:
+  group: release-binaries-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -14,21 +18,21 @@ env:
 
 jobs:
   build:
-    name: Build (${{ matrix.target }})
+    name: Build (${{ matrix.label }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - target: x86_64-unknown-linux-musl
+          - label: linux-amd64
+            targets: x86_64-unknown-linux-musl
             os: ubuntu-latest
             musl: true
-          - target: aarch64-unknown-linux-musl
+          - label: linux-arm64
+            targets: aarch64-unknown-linux-musl
             os: ubuntu-24.04-arm
             musl: true
-          - target: aarch64-apple-darwin
-            os: macos-latest
-            musl: false
-          - target: x86_64-apple-darwin
+          - label: macos-universal
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
             os: macos-latest
             musl: false
     runs-on: ${{ matrix.os }}
@@ -37,39 +41,38 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
 
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.target }}
+          key: ${{ matrix.label }}
 
       - name: Install musl tools
         if: matrix.musl
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
-      - name: Build release binaries
+      - name: Build & package release binaries
         env:
           RUSTFLAGS: ${{ matrix.musl && '-C target-feature=+crt-static' || '' }}
         run: |
-          if [ "${{ matrix.musl }}" = "true" ]; then
-            cargo build --release --locked --target ${{ matrix.target }} -p utila-mock --bin utila-mock --features musl
-          else
-            cargo build --release --locked --target ${{ matrix.target }} -p utila-mock --bin utila-mock
-          fi
-          cargo build --release --locked --target ${{ matrix.target }} -p utilars --bin utilars
-
-      - name: Package tarballs
-        run: |
           mkdir -p dist
-          for bin in utila-mock utilars; do
-            cp "target/${{ matrix.target }}/release/$bin" "dist/$bin"
-            tar -czf "dist/${bin}-${{ matrix.target }}.tar.gz" -C dist "$bin"
-            rm "dist/$bin"
+          for target in $(echo "${{ matrix.targets }}" | tr ',' ' '); do
+            if [ "${{ matrix.musl }}" = "true" ]; then
+              cargo build --release --locked --target "$target" -p utila-mock --bin utila-mock --features musl
+            else
+              cargo build --release --locked --target "$target" -p utila-mock --bin utila-mock
+            fi
+            cargo build --release --locked --target "$target" -p utilars --bin utilars
+            for bin in utila-mock utilars; do
+              cp "target/$target/release/$bin" "dist/$bin"
+              tar -czf "dist/${bin}-${target}.tar.gz" -C dist "$bin"
+              rm "dist/$bin"
+            done
           done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: binaries-${{ matrix.target }}
+          name: binaries-${{ matrix.label }}
           path: dist/*.tar.gz
 
   release:
