@@ -1,35 +1,46 @@
 # utilars
 
 [![CI](https://github.com/martynovs/utilars/actions/workflows/ci.yml/badge.svg)](https://github.com/martynovs/utilars/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/martynovs/utilars)](https://github.com/martynovs/utilars/releases)
+[![Docker](https://img.shields.io/badge/ghcr.io-utila--mock-blue?logo=docker)](https://github.com/martynovs/utilars/pkgs/container/utila-mock)
 [![Crates.io](https://img.shields.io/crates/v/utilars.svg)](https://crates.io/crates/utilars)
 [![Docs.rs](https://docs.rs/utilars/badge.svg)](https://docs.rs/utilars)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![MSRV 1.91](https://img.shields.io/badge/MSRV-1.91-blue.svg)](#minimum-supported-rust-version)
 
-A typed, async Rust client for the [Utila](https://utila.io) v2 API (crypto custody:
-vaults, wallets, balances, transactions, networks, address book, assets, and webhooks).
+A Rust workspace for the [Utila](https://utila.io) v2 crypto custody API:
+
+- **[`utilars`](crates/utilars)** — typed, async Rust client library + `utilars` CLI binary (vaults, wallets, balances, transactions, networks, address book, assets, and RSA-4096 webhook verification).
+- **[`utila-mock`](crates/utila-mock/README.md)** — stateful Utila v2 mock server (Rust `TestServer` library, standalone static binary, and minimal `scratch` Docker image) with SQLite/Postgres storage, ledger & UTXO simulation, approval quorums, AML screening, signed outbound webhooks, HTTP/domain fault injection, TypeSpec-defined `/_test/*` control plane, and network-less Unix domain socket testing.
+- **[`testapi`](testapi)** — TypeSpec contract for `utila-mock`'s `/_test/*` control plane (generates the Axum server and typed HTTP client).
+- **[`xtask`](xtask)** — OpenAPI spec sync and Progenitor codegen tooling.
 
 > [!NOTE]
-> **Unofficial / community project.** This is an independent client and is **not affiliated
+> **Unofficial / community project.** This is an independent project and is **not affiliated
 > with, maintained, or endorsed by Utila**. "Utila" is a trademark of its respective owner;
-> this crate merely consumes their public v2 API. Use at your own risk.
+> these crates merely consume and emulate their public v2 API. Use at your own risk.
 
-> **Install.**
->
-> ```toml
-> [dependencies]
-> utilars = "0.1"
-> ```
-> ```rust
-> use utilars::UtilaClient;
-> ```
->
-> Until the first crates.io release, depend on it straight from git:
->
-> ```toml
-> [dependencies]
-> utilars = { git = "https://github.com/martynovs/utilars" }
-> ```
+## Install
+
+### Rust client (`utilars`)
+
+```toml
+[dependencies]
+utilars = { git = "https://github.com/martynovs/utilars" }
+```
+
+### Mock server (`utila-mock`) & prebuilt binaries
+
+- **Docker (multi-arch `linux/amd64` + `linux/arm64`):**
+  ```sh
+  docker run -p 8080:8080 ghcr.io/martynovs/utila-mock:latest
+  ```
+- **Prebuilt binaries (`utila-mock` & `utilars`):** download Linux musl (`x86_64`, `aarch64`) or macOS (`aarch64`, `x86_64`) tarballs from [GitHub Releases](https://github.com/martynovs/utilars/releases).
+- **In-process Rust `TestServer` (including network-less UDS):**
+  ```toml
+  [dev-dependencies]
+  utila-mock = { git = "https://github.com/martynovs/utilars" }
+  ```
 
 ## Quick start
 
@@ -120,14 +131,15 @@ Two layers, mirroring the API:
   and where **sponsored transfers** and chain riders live.
 
   ```rust
-  use utilars::{AssetTransfer, VaultId, Priority};
+  use utilars::{AssetId, AssetTransfer, Priority, TransferEndpoint, VaultId, WalletId};
   use rust_decimal::dec;
 
+  let vault = VaultId::new("abc");
   let out = client.transactions()
-      .asset_transfer(VaultId::new("abc"), AssetTransfer {
-          asset: "assets/native.ethereum-mainnet".into(),
-          source: "vaults/abc/wallets/w1".into(),
-          destination: "0xabc…".into(),
+      .asset_transfer(vault.clone(), AssetTransfer {
+          asset: AssetId::ETH,
+          source: TransferEndpoint::wallet(&vault, &WalletId::new("w1")),
+          destination: TransferEndpoint::address("0xabc…"),
           amount: dec!(1.5),
           memo: None,
           sponsor: Some("vaults/abc/wallets/gas".into()), // sponsored: gas wallet pays the fee
@@ -144,12 +156,12 @@ Two layers, mirroring the API:
   a Tron `triggerSmartContract`, or a pre-serialized Solana/Stellar/Sui/XRPL transaction.
 
   ```rust
-  use utilars::{EvmTransaction, VaultId};
+  use utilars::{EvmTransaction, NetworkId, VaultId};
 
   client.transactions()
       .evm(VaultId::new("abc"), EvmTransaction {
           from_address: "0x…".into(),
-          network: "ethereum-mainnet".into(),
+          network: NetworkId::ETHEREUM_MAINNET,
           to: Some("0xContract".into()),
           value: None,
           data: Some("0xa9059cbb…".into()),
@@ -217,6 +229,22 @@ advisory **RUSTSEC-2023-0071** (the "Marvin" timing side-channel), which affects
 **decryption** — an operation this crate never performs. It uses `rsa` only for PSS signature
 **verification** (webhooks) and signing in tests, so the advisory does not apply to this usage.
 The fix lands in `rsa 0.10`, currently a pre-release.
+
+## Mock server (`utila-mock`)
+
+[`crates/utila-mock`](crates/utila-mock/README.md) emulates the Utila v2 API locally and in CI using the exact same generated wire types as `utilars`:
+
+- **Standalone server / Docker:** run `utila-mock` over TCP (`cargo run -p utila-mock -- --port 8080` or `ghcr.io/martynovs/utila-mock:latest`), backed by in-memory SQLite, file SQLite, or Postgres.
+- **In-process Rust `TestServer`:** spin up isolated servers per test over loopback TCP (`TestServer::start()`) or zero-TCP Unix domain sockets (`TestServer::start_unix()`) for `--network=none` sandboxes.
+- **Control plane (`/_test/*`):** seed vaults/wallets/balances/external addresses, drive manual transaction state transitions, simulate inbound external deposits, configure approval quorums and AML rules, inject HTTP/domain faults, and inspect/replay RSA-4096 signed webhooks.
+
+```rust
+let server = utila_mock::TestServer::start_unix().await?; // zero TCP ports
+server.seed(&seed_request).await?;
+let vaults = server.client().vaults().list().send().await?;
+```
+
+See [`crates/utila-mock/README.md`](crates/utila-mock/README.md) for all CLI flags, environment variables, Docker Compose setup, and `/_test/*` endpoints.
 
 ## CLI
 
