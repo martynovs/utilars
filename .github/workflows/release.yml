@@ -26,10 +26,10 @@ jobs:
             os: ubuntu-24.04-arm
             musl: true
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-latest
             musl: false
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-latest
             musl: false
     runs-on: ${{ matrix.os }}
     steps:
